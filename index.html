@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智读全球 · LuminaBook AI — 全球顶尖重大书籍核心观点与AI深度阅读平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF9F6',
+            paperDark: '#F2EFE9',
+            ink: '#1E293B',
+            inkLight: '#475569',
+            emeraldDeep: '#113E35',
+            amberGold: '#D97706',
+            amberLight: '#FEF3C7',
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['"Noto Serif SC"', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1E293B;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-serif-editorial {
+      font-family: 'Noto Serif SC', Georgia, serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EFE9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Book spine 3D subtle effect */
+    .book-cover-shadow {
+      box-shadow: -6px 8px 18px rgba(15, 23, 42, 0.14), inset 3px 0 6px rgba(255, 255, 255, 0.25), inset -2px 0 4px rgba(0, 0, 0, 0.15);
+    }
+    @keyframes pulse-wave {
+      0%, 100% { height: 6px; }
+      50% { height: 20px; }
+    }
+    .wave-bar {
+      animation: pulse-wave 1s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-ink">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[100] flex flex-col gap-2 pointer-events-none max-w-sm w-full"></div>
+
+  <!-- 1. TOP NAVBAR -->
+  <header class="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="scrollToTop()">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#113E35] to-[#1E293B] flex items-center justify-center text-amber-400 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-serif-editorial font-bold text-lg tracking-tight text-ink">智读全球</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-stone-200/70 text-stone-700 hidden sm:inline-block">LuminaBook AI</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Search Input -->
+        <div class="flex-1 max-w-md mx-2">
+          <div class="relative">
+            <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+            </svg>
+            <input
+              id="global-search"
+              type="text"
+              placeholder="搜索书名、作者或核心思想（如：系统1、反脆弱、博弈）..."
+              class="w-full pl-10 pr-8 py-2 text-sm bg-white border border-stone-200 rounded-full focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition shadow-2xs"
+            />
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 text-xs">✕</button>
+          </div>
+        </div>
+
+        <!-- Account Status Switcher & Upgrade CTA -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Demo Mode Toggle Pill -->
+          <div class="hidden md:flex items-center bg-stone-200/70 p-1 rounded-full border border-stone-300/60" title="演示切换：体验免费版与Pro会员权限差异">
+            <button
+              id="toggle-free-btn"
+              onclick="setMembershipTier('free')"
+              class="px-2.5 py-1 rounded-full text-xs font-medium transition"
+            >
+              免费体验版
+            </button>
+            <button
+              id="toggle-pro-btn"
+              onclick="setMembershipTier('pro')"
+              class="px-2.5 py-1 rounded-full text-xs font-medium transition flex items-center gap-1"
+            >
+              <span>👑</span> Pro 会员
+            </button>
+          </div>
+
+          <!-- Mobile compact badge -->
+          <button
+            id="mobile-tier-badge"
+            onclick="toggleMembershipQuick()"
+            class="md:hidden px-2.5 py-1.5 rounded-full text-xs font-semibold border transition"
+          >
+            Free
+          </button>
+
+          <button
+            id="navbar-upgrade-btn"
+            onclick="scrollToPricing()"
+            class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white shadow-sm hover:shadow transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+            <span id="navbar-upgrade-text">升级 Pro 会员</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Navigation Strip -->
+      <nav id="category-nav" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-2.5 border-t border-stone-200/50 no-scrollbar">
+        <!-- Injected dynamically -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- 2. HERO SECTION & REAL-TIME AI BOOK DECONSTRUCTOR -->
+  <section class="relative overflow-hidden border-b border-stone-200/80 bg-gradient-to-b from-[#F5F2EB] via-[#FAF9F6] to-[#FAF9F6]">
+    <!-- Subtle editorial grid background -->
+    <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#1E293B 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16 relative">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/5 border border-emerald-900/15 text-[#113E35] text-xs font-semibold mb-5">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span>Gemini 3 知识引擎驱动 · 15 分钟吸收人类顶尖智慧结晶</span>
+        </div>
+
+        <h1 class="font-serif-editorial text-3xl sm:text-5xl font-bold text-ink tracking-tight leading-[1.2] mb-4">
+          浓缩全球顶尖经典<br class="sm:hidden" />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#113E35] via-slate-800 to-amber-700">洞察思想底层逻辑</span>
+        </h1>
+
+        <p class="text-stone-600 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl mx-auto">
+          精选人类文明史上最具影响力的商业、哲学、科学与心理学巨著，提炼核心命题、章节脉络与行动框架。支持输入<strong>任意书名</strong>即时 AI 深度拆解。
+        </p>
+
+        <!-- AI Instant Book Generator Box -->
+        <div class="bg-white p-2 sm:p-2.5 rounded-2xl shadow-lg shadow-stone-200/70 border border-stone-200/90 max-w-2xl mx-auto">
+          <form id="ai-generate-form" class="flex flex-col sm:flex-row gap-2">
+            <div class="flex-1 flex items-center px-3.5 py-2 sm:py-0">
+              <span class="text-amber-600 mr-2.5 text-lg">✦</span>
+              <input
+                id="ai-book-input"
+                type="text"
+                required
+                placeholder="输入任意书名，如：《原则》《纳瓦尔宝典》《三体》《反脆弱》..."
+                class="w-full text-sm sm:text-base text-ink placeholder-stone-400 focus:outline-none bg-transparent"
+              />
+            </div>
+            <button
+              id="ai-generate-btn"
+              type="submit"
+              class="px-6 py-3 rounded-xl bg-[#113E35] hover:bg-[#0c2e27] text-white font-semibold text-sm sm:text-base transition shadow-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              <svg id="ai-btn-icon" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
+              </svg>
+              <span id="ai-btn-text">AI 深度拆解</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Quick Try Chips & Daily Quota Indicator -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-stone-500">
+          <span>热门试拆：</span>
+          <button type="button" onclick="quickFillAndGenerate('《原则》瑞·达利欧')" class="px-2.5 py-1 rounded-full bg-white hover:bg-amber-50 border border-stone-200 text-stone-700 transition cursor-pointer">《原则》</button>
+          <button type="button" onclick="quickFillAndGenerate('《纳瓦尔宝典》埃里克·乔根森')" class="px-2.5 py-1 rounded-full bg-white hover:bg-amber-50 border border-stone-200 text-stone-700 transition cursor-pointer">《纳瓦尔宝典》</button>
+          <button type="button" onclick="quickFillAndGenerate('《反脆弱》纳西姆·塔勒布')" class="px-2.5 py-1 rounded-full bg-white hover:bg-amber-50 border border-stone-200 text-stone-700 transition cursor-pointer">《反脆弱》</button>
+          <button type="button" onclick="quickFillAndGenerate('《第一性原理》')" class="px-2.5 py-1 rounded-full bg-white hover:bg-amber-50 border border-stone-200 text-stone-700 transition cursor-pointer">《第一性原理》</button>
+          <span class="mx-1 text-stone-300">|</span>
+          <span id="ai-quota-label" class="font-medium text-amber-700">今日 AI 拆解额度：1/1 次免费</span>
+        </div>
+
+        <!-- AI Loading Progress Banner -->
+        <div id="ai-loading-panel" class="hidden mt-6 max-w-xl mx-auto bg-white border border-amber-200 rounded-2xl p-4 shadow-sm text-left">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full border-2 border-amber-500 border-t-transparent animate-spin shrink-0"></div>
+            <div>
+              <p class="text-sm font-semibold text-ink" id="ai-loading-title">正在深度研读并提炼思想框架...</p>
+              <p class="text-xs text-stone-500 mt-0.5" id="ai-loading-step">正在构建核心命题、五大洞察与章节逻辑树</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CURATED GLOBAL CLASSICS LIBRARY -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Section Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-ink" id="library-heading">全球顶尖经典书库</h2>
+          <span id="book-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-200 text-stone-700">9 本</span>
+        </div>
+        <p class="text-sm text-stone-500 mt-1">点击任意典籍进入双栏沉浸式精读，免费版可试读核心主旨与前两大观点</p>
+      </div>
+
+      <!-- Filter Pills (All / Free / Saved) -->
+      <div class="flex items-center gap-2">
+        <button onclick="setAccessFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-ink text-white transition cursor-pointer">全部典籍</button>
+        <button onclick="setAccessFilter('free')" id="filter-free" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 transition cursor-pointer">限时免费试读</button>
+        <button onclick="setAccessFilter('saved')" id="filter-saved" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 transition cursor-pointer flex items-center gap-1">
+          <span>★</span> 我的书架 (<span id="saved-count">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- Books Grid -->
+    <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Book cards rendered here -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-stone-200/80">
+      <div class="text-4xl mb-3">📚</div>
+      <h3 class="font-serif-editorial text-lg font-bold text-ink">书库中暂未收录该书</h3>
+      <p class="text-sm text-stone-500 mt-1 mb-5">您可以直接使用上方「AI 深度拆解引擎」即时生成该书的完整结构化精读！</p>
+      <button onclick="triggerAiFromSearch()" class="px-5 py-2.5 rounded-xl bg-[#113E35] text-white text-sm font-semibold hover:bg-[#0c2e27] transition cursor-pointer">
+        立即用 AI 拆解该书
+      </button>
+    </div>
+  </main>
+
+  <!-- 4. COMMERCIAL SUBSCRIPTION PRICING SECTION -->
+  <section id="pricing-section" class="bg-[#F3EFE6] border-t border-stone-200/90 py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-700 bg-amber-100/80 px-3 py-1 rounded-full">会员订阅方案</span>
+        <h2 class="font-serif-editorial text-3xl sm:text-4xl font-bold text-ink mt-3">投资认知，解锁全人类智慧宝库</h2>
+        <p class="text-stone-600 text-sm sm:text-base mt-3">每天不到 1 元钱，畅读全球 1,000+ 顶尖巨著深度拆解、AI 语音播客听书与专属 AI 伴读导师。</p>
+
+        <!-- Billing Cycle Switcher (Monthly vs Yearly) -->
+        <div class="mt-7 inline-flex items-center bg-white p-1.5 rounded-full border border-stone-200 shadow-2xs">
+          <button
+            id="billing-monthly-btn"
+            onclick="setBillingCycle('monthly')"
+            class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            按月付费
+          </button>
+          <button
+            id="billing-yearly-btn"
+            onclick="setBillingCycle('yearly')"
+            class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer"
+          >
+            <span>按年付费</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-800 font-bold">省 35%</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Pricing Tiers Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch max-w-6xl mx-auto">
+
+        <!-- Tier 1: Free Explorer -->
+        <div class="bg-white rounded-3xl p-7 sm:p-8 border border-stone-200/90 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif-editorial text-xl font-bold text-ink">探索版 Free</h3>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-stone-100 text-stone-600">入门体验</span>
+            </div>
+            <p class="text-xs text-stone-500 mt-1.5">适合初次体验 AI 精读的终身学习者</p>
+
+            <div class="mt-6 flex items-baseline gap-1">
+              <span class="text-4xl font-bold text-ink">¥0</span>
+              <span class="text-sm text-stone-500">/ 永久免费</span>
+            </div>
+
+            <ul class="mt-7 space-y-3.5 text-sm text-stone-600">
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <span>每周 3 本限免精选经典书籍核心精读</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <span>查看每本书的一句话主旨与前 2 条核心观点</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-600 font-bold">✓</span>
+                <span>每日 1 次任意书籍 AI 实时拆解体验</span>
+              </li>
+              <li class="flex items-start gap-2.5 text-stone-400">
+                <span>✕</span>
+                <span>完整章节脉络拆解与行动清单</span>
+              </li>
+              <li class="flex items-start gap-2.5 text-stone-400">
+                <span>✕</span>
+                <span>AI 语音播客听书与专属 AI 伴读导师</span>
+              </li>
+            </ul>
+          </div>
+
+          <button
+            onclick="setMembershipTier('free')"
+            id="plan-free-btn"
+            class="mt-8 w-full py-3 rounded-xl border border-stone-300 text-stone-700 font-semibold text-sm hover:bg-stone-50 transition cursor-pointer"
+          >
+            当前为免费版
+          </button>
+        </div>
+
+        <!-- Tier 2: Pro Member (Highlighted) -->
+        <div class="bg-[#113E35] text-white rounded-3xl p-7 sm:p-8 border-2 border-amber-500 shadow-xl relative flex flex-col justify-between lg:-translate-y-2">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 text-xs font-bold px-4 py-1 rounded-full shadow-sm">
+            🔥 92% 深度学习者的选择 · 最受欢迎
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif-editorial text-xl font-bold text-white flex items-center gap-1.5">
+                <span>👑</span> Pro 智读会员
+              </h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">全站解锁</span>
+            </div>
+            <p class="text-xs text-emerald-100/80 mt-1.5">无限制畅享全球思想精粹与全套 AI 工具</p>
+
+            <div class="mt-6 flex items-baseline gap-1.5">
+              <span class="text-4xl sm:text-5xl font-bold text-amber-400" id="pro-price-display">¥299</span>
+              <span class="text-sm text-emerald-100/80" id="pro-period-display">/ 年（折合 ¥24.9/月）</span>
+            </div>
+            <p class="text-xs text-amber-300/90 mt-1" id="pro-saving-note">原价 ¥468/年，立省 ¥169</p>
+
+            <ul class="mt-7 space-y-3.5 text-sm text-emerald-50">
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-400 font-bold">✓</span>
+                <span><strong>无限畅读</strong> 1,000+ 全球顶尖巨著完整深度精读</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-400 font-bold">✓</span>
+                <span><strong>无限次</strong> 输入任意书名即时 AI 深度结构化拆解</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-400 font-bold">✓</span>
+                <span>解锁完整<strong>章节脉络、思维导图大纲与行动指南</strong></span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-400 font-bold">✓</span>
+                <span><strong>AI 语音朗读播客模式</strong>，通勤路上随时随地听书</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-400 font-bold">✓</span>
+                <span><strong>专属书籍 AI 导师对话</strong>，随时追问书中深层逻辑</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-400 font-bold">✓</span>
+                <span>一键导出精读笔记为 <strong>Markdown / Notion</strong> 格式</span>
+              </li>
+            </ul>
+          </div>
+
+          <button
+            onclick="openCheckoutModal('pro')"
+            id="plan-pro-btn"
+            class="mt-8 w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold text-sm sm:text-base shadow-lg transition cursor-pointer"
+          >
+            立即开通 Pro 会员
+          </button>
+        </div>
+
+        <!-- Tier 3: Lifetime Scholar -->
+        <div class="bg-white rounded-3xl p-7 sm:p-8 border border-stone-200/90 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif-editorial text-xl font-bold text-ink">终身学霸版</h3>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">一次性买断</span>
+            </div>
+            <p class="text-xs text-stone-500 mt-1.5">一次付费，终身享有全站更新与私人书单特权</p>
+
+            <div class="mt-6 flex items-baseline gap-1.5">
+              <span class="text-4xl font-bold text-ink">¥899</span>
+              <span class="text-sm text-stone-500">/ 终身永久有效</span>
+            </div>
+            <p class="text-xs text-stone-400 mt-1">无需续费，未来所有 AI 新模型自动升级</p>
+
+            <ul class="mt-7 space-y-3.5 text-sm text-stone-600">
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-600 font-bold">✓</span>
+                <span>包含 <strong>Pro 智读会员</strong> 全部权益且永久有效</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-600 font-bold">✓</span>
+                <span>全球新书出版 48 小时内优先 AI 精读上架通道</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-600 font-bold">✓</span>
+                <span>专属「认知罗盘」1对1 私人年度阅读书单定制</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-600 font-bold">✓</span>
+                <span>支持最多 3 台设备同时登录与云端笔记同步</span>
+              </li>
+            </ul>
+          </div>
+
+          <button
+            onclick="openCheckoutModal('lifetime')"
+            id="plan-lifetime-btn"
+            class="mt-8 w-full py-3 rounded-xl bg-ink hover:bg-slate-800 text-white font-semibold text-sm transition cursor-pointer"
+          >
+            购买终身学霸版
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-stone-200 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+      <div class="flex items-center gap-2">
+        <span class="font-serif-editorial font-bold text-sm text-ink">智读全球 · LuminaBook AI</span>
+        <span>— 让每一本伟大著作的思想触手可及</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#pricing-section" class="hover:text-ink transition">会员权益</a>
+        <button onclick="resetDemoState()" class="hover:text-amber-700 transition cursor-pointer">重置演示数据</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- IMMERSIVE DUAL-PANE BOOK READER DRAWER / MODAL                        -->
+  <!-- ===================================================================== -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeReaderModal()"></div>
+
+    <!-- Reader Container -->
+    <div class="relative z-10 w-full h-full max-w-6xl mx-auto sm:my-4 sm:h-[calc(100vh-2rem)] bg-[#FAF9F6] sm:rounded-3xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden">
+
+      <!-- Reader Top Toolbar -->
+      <div class="bg-white border-b border-stone-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="closeReaderModal()" class="p-2 rounded-xl hover:bg-stone-100 text-stone-600 transition cursor-pointer" title="返回书库">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+            </svg>
+          </button>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <h2 id="reader-header-title" class="font-serif-editorial font-bold text-base sm:text-lg text-ink truncate">书名</h2>
+              <span id="reader-header-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0">Pro</span>
+            </div>
+            <p id="reader-header-author" class="text-xs text-stone-500 truncate">作者 · 阅读时长</p>
+          </div>
+        </div>
+
+        <!-- Reader Actions: Depth Toggle, Audio Podcast, Bookmark, Export -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Concise vs Deep Mode Toggle -->
+          <div class="hidden sm:flex items-center bg-stone-100 p-1 rounded-xl border border-stone-200">
+            <button id="mode-concise-btn" onclick="setReaderDepth('concise')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer">精简版</button>
+            <button id="mode-deep-btn" onclick="setReaderDepth('deep')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer">深度完整版</button>
+          </div>
+
+          <!-- Audio Podcast Mode Button -->
+          <button
+            id="audio-podcast-btn"
+            onclick="toggleAudioPodcast()"
+            class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            title="AI 语音播客听书 (Pro 专享)"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/>
+            </svg>
+            <span class="hidden md:inline">AI 听书</span>
+          </button>
+
+          <!-- Save / Bookmark Button -->
+          <button
+            id="reader-bookmark-btn"
+            onclick="toggleCurrentBookBookmark()"
+            class="p-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-600 transition cursor-pointer"
+            title="加入我的书架"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/>
+            </svg>
+          </button>
+
+          <!-- Export Markdown Button -->
+          <button
+            onclick="exportMarkdownNotes()"
+            class="px-3 py-2 rounded-xl bg-ink hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            title="导出 Markdown 阅读笔记 (Pro 专享)"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+            </svg>
+            <span class="hidden sm:inline">导出笔记</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Audio Podcast Player Bar (Hidden until activated) -->
+      <div id="audio-player-bar" class="hidden bg-[#113E35] text-white px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4 border-b border-emerald-800 shrink-0">
+        <div class="flex items-center gap-3">
+          <button id="audio-play-pause-btn" onclick="toggleSpeechPlayPause()" class="w-8 h-8 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-bold hover:bg-amber-300 transition cursor-pointer">
+            ❚❚
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-amber-300">🎙️ AI 双语播客精读模式</span>
+              <div id="audio-wave" class="flex items-center gap-0.5 h-4">
+                <span class="w-0.5 bg-amber-400 wave-bar" style="animation-delay: 0s"></span>
+                <span class="w-0.5 bg-amber-400 wave-bar" style="animation-delay: 0.2s"></span>
+                <span class="w-0.5 bg-amber-400 wave-bar" style="animation-delay: 0.4s"></span>
+                <span class="w-0.5 bg-amber-400 wave-bar" style="animation-delay: 0.1s"></span>
+              </div>
+            </div>
+            <p id="audio-status-text" class="text-[11px] text-emerald-100/80 truncate max-w-xs sm:max-w-md">正在为您朗读本书核心主旨与五大洞察...</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="speech-rate-select" onchange="changeSpeechRate()" class="bg-emerald-900 text-xs text-white rounded-lg px-2 py-1 border border-emerald-700 focus:outline-none">
+            <option value="0.9">0.9x 慢速</option>
+            <option value="1.0" selected>1.0x 正常</option>
+            <option value="1.25">1.25x 进阶</option>
+            <option value="1.5">1.5x 极速</option>
+          </select>
+          <button onclick="stopAudioPodcast()" class="text-xs text-emerald-200 hover:text-white px-2 py-1 cursor-pointer">关闭</button>
+        </div>
+      </div>
+
+      <!-- Dual-Pane Body: Left Reading Content + Right AI Tutor Chat -->
+      <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- LEFT PANE: Structured Book Summary -->
+        <div id="reader-scroll-area" class="flex-1 overflow-y-auto p-5 sm:p-8 lg:p-10 space-y-8">
+          <!-- Book Intro Banner -->
+          <div class="flex flex-col sm:flex-row gap-6 items-start bg-white p-6 rounded-2xl border border-stone-200/80 shadow-2xs">
+            <div id="reader-cover-slot" class="w-28 h-40 rounded-xl shrink-0 book-cover-shadow overflow-hidden"></div>
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span id="reader-category-tag" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-stone-100 text-stone-700">分类</span>
+                <span id="reader-rating-tag" class="text-xs font-semibold text-amber-600">★ 9.6 豆瓣/Goodreads</span>
+                <span id="reader-time-tag" class="text-xs text-stone-400">· 12分钟精读</span>
+              </div>
+              <h1 id="reader-main-title" class="font-serif-editorial text-2xl sm:text-3xl font-bold text-ink">书名</h1>
+              <p id="reader-main-author" class="text-sm text-stone-500 mt-1">作者信息</p>
+              <p id="reader-intro-desc" class="text-sm text-stone-600 leading-relaxed mt-3">内容导读</p>
+            </div>
+          </div>
+
+          <!-- 1. One-Sentence Thesis (Always Free) -->
+          <div class="bg-gradient-to-br from-[#113E35] to-[#1E293B] text-white p-6 sm:p-7 rounded-2xl shadow-md relative overflow-hidden">
+            <div class="text-amber-400 text-xs font-bold uppercase tracking-widest mb-2 flex items-center gap-1.5">
+              <span>💡</span> 一句话核心主旨 · One-Sentence Thesis
+            </div>
+            <p id="reader-thesis" class="font-serif-editorial text-lg sm:text-xl leading-relaxed font-medium text-white/95">
+              核心主旨内容
+            </p>
+          </div>
+
+          <!-- 2. Top 5 Key Insights (First 2 Free, 3-5 Paywalled for Free users) -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-serif-editorial text-xl font-bold text-ink flex items-center gap-2">
+                <span class="w-1.5 h-5 rounded-full bg-amber-500"></span>
+                五大核心观点提炼 (Key Insights)
+              </h3>
+              <span id="insights-lock-hint" class="text-xs text-stone-500">免费版可查看前 2 条</span>
+            </div>
+
+            <div id="reader-insights-list" class="space-y-4">
+              <!-- Insights rendered here -->
+            </div>
+          </div>
+
+          <!-- 3. Gated Deep Content Wrapper (Chapters, Mindmap Outline, Actionable Takeaways) -->
+          <div class="relative">
+            <!-- Actual Deep Content -->
+            <div id="reader-deep-sections" class="space-y-8 transition-all duration-300">
+              <!-- Chapter-by-Chapter Summary -->
+              <div id="section-chapters">
+                <h3 class="font-serif-editorial text-xl font-bold text-ink flex items-center gap-2 mb-4">
+                  <span class="w-1.5 h-5 rounded-full bg-[#113E35]"></span>
+                  章节脉络与主要内容总结
+                </h3>
+                <div id="reader-chapters-list" class="space-y-3.5">
+                  <!-- Chapters rendered here -->
+                </div>
+              </div>
+
+              <!-- Actionable Takeaways -->
+              <div id="section-actions" class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-6">
+                <h3 class="font-serif-editorial text-lg font-bold text-ink flex items-center gap-2 mb-3">
+                  <span>🎯</span> 现实行动指南 (Actionable Takeaways)
+                </h3>
+                <ul id="reader-actions-list" class="space-y-2.5 text-sm text-stone-700">
+                  <!-- Actions rendered here -->
+                </ul>
+              </div>
+            </div>
+
+            <!-- Frosted Glass Paywall Overlay (Visible only when user is Free) -->
+            <div id="reader-paywall-overlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#FAF9F6]/60 via-[#FAF9F6]/90 to-[#FAF9F6] backdrop-blur-md rounded-2xl border border-amber-200/70">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mb-3 shadow-xs">
+                👑
+              </div>
+              <h4 class="font-serif-editorial text-xl sm:text-2xl font-bold text-ink">解锁余下 70% 深度精读内容</h4>
+              <p class="text-sm text-stone-600 max-w-md mt-2 leading-relaxed">
+                升级 <strong>Pro 智读会员</strong>，立即解锁第 3-5 条核心洞察、完整章节脉络拆解、现实行动指南、AI 语音听书及书籍专属 AI 导师对话。
+              </p>
+              <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  onclick="openCheckoutModal('pro')"
+                  class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white font-bold text-sm shadow-md transition cursor-pointer"
+                >
+                  立即解锁全站深度精读 (¥24.9/月起)
+                </button>
+                <button
+                  onclick="setMembershipTier('pro')"
+                  class="px-4 py-3 rounded-xl bg-white border border-stone-300 text-stone-700 hover:bg-stone-50 text-xs font-semibold transition cursor-pointer"
+                >
+                  一键体验 Pro 效果
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANE: AI Book Tutor Chat -->
+        <aside class="w-full lg:w-[370px] bg-white border-t lg:border-t-0 lg:border-l border-stone-200 flex flex-col shrink-0 h-[340px] lg:h-auto relative">
+          <div class="px-4 py-3 border-b border-stone-200 bg-stone-50/70 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <h4 class="font-bold text-xs sm:text-sm text-ink">AI 伴读导师 · 深度追问</h4>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Pro 专属</span>
+          </div>
+
+          <!-- Chat Messages Feed -->
+          <div id="tutor-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm">
+            <!-- Messages populated dynamically -->
+          </div>
+
+          <!-- Suggested Prompts -->
+          <div id="tutor-quick-prompts" class="px-3 py-2 border-t border-stone-100 flex gap-1.5 overflow-x-auto no-scrollbar bg-stone-50/40">
+            <!-- Quick prompt chips -->
+          </div>
+
+          <!-- Chat Input Form -->
+          <form id="tutor-chat-form" class="p-3 border-t border-stone-200 bg-white flex gap-2">
+            <input
+              id="tutor-chat-input"
+              type="text"
+              placeholder="针对本书向 AI 导师提问..."
+              class="flex-1 text-xs sm:text-sm px-3 py-2 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-500"
+            />
+            <button
+              type="submit"
+              id="tutor-send-btn"
+              class="px-3.5 py-2 rounded-xl bg-[#113E35] hover:bg-[#0c2e27] text-white text-xs font-semibold transition shrink-0 cursor-pointer"
+            >
+              发送
+            </button>
+          </form>
+
+          <!-- Paywall Lock for AI Tutor (Free users) -->
+          <div id="tutor-paywall-mask" class="hidden absolute inset-0 top-[45px] bg-white/85 backdrop-blur-xs z-10 flex flex-col items-center justify-center p-5 text-center">
+            <div class="text-2xl mb-2">🔒</div>
+            <p class="font-bold text-sm text-ink">AI 伴读导师仅限 Pro 会员使用</p>
+            <p class="text-xs text-stone-500 mt-1 mb-4">与 AI 深入探讨书中悖论、现实案例或跨学科联系</p>
+            <button
+              onclick="openCheckoutModal('pro')"
+              class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+            >
+              升级解锁 AI 导师
+            </button>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE CHECKOUT & PAYMENT MODAL                                  -->
+  <!-- ===================================================================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/65 backdrop-blur-xs" onclick="closeCheckoutModal()"></div>
+
+    <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-stone-200 overflow-hidden">
+      <div class="flex items-center justify-between pb-4 border-b border-stone-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">安全收银台 · 实时开通</span>
+          <h3 id="checkout-plan-title" class="font-serif-editorial text-xl font-bold text-ink mt-0.5">Pro 智读会员（年付）</h3>
+        </div>
+        <button onclick="closeCheckoutModal()" class="p-1.5 rounded-full hover:bg-stone-100 text-stone-400 hover:text-stone-600 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="my-5 bg-[#FAF9F6] p-4 rounded-2xl border border-stone-200/80">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-stone-600">订阅方案</span>
+          <span id="checkout-plan-desc" class="font-semibold text-ink">12 个月全站畅读权限</span>
+        </div>
+        <div class="flex items-center justify-between text-sm mt-2">
+          <span class="text-stone-600">限时特惠减免</span>
+          <span id="checkout-discount-text" class="text-emerald-600 font-medium">-¥169.00</span>
+        </div>
+        <div class="border-t border-stone-200 my-3"></div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-sm font-semibold text-ink">实付金额</span>
+          <span id="checkout-final-price" class="text-2xl font-bold text-amber-600">¥299.00</span>
+        </div>
+      </div>
+
+      <!-- Payment Method Selector -->
+      <div class="mb-4">
+        <label class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2.5">选择支付方式</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" onclick="selectPaymentMethod('wechat')" id="pay-wechat" class="pay-method-btn p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/50 flex flex-col items-center gap-1 cursor-pointer transition">
+            <span class="text-base">💬</span>
+            <span class="text-xs font-semibold text-ink">微信支付</span>
+          </button>
+          <button type="button" onclick="selectPaymentMethod('alipay')" id="pay-alipay" class="pay-method-btn p-2.5 rounded-xl border border-stone-200 hover:bg-stone-50 flex flex-col items-center gap-1 cursor-pointer transition">
+            <span class="text-base">💠</span>
+            <span class="text-xs font-semibold text-ink">支付宝</span>
+          </button>
+          <button type="button" onclick="selectPaymentMethod('card')" id="pay-card" class="pay-method-btn p-2.5 rounded-xl border border-stone-200 hover:bg-stone-50 flex flex-col items-center gap-1 cursor-pointer transition">
+            <span class="text-base">💳</span>
+            <span class="text-xs font-semibold text-ink">云闪付/银行卡</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Payment QR Code Box -->
+      <div class="mb-5 bg-[#FAF9F6] border border-stone-200/90 rounded-2xl p-4 flex flex-col items-center text-center relative">
+        <div class="flex items-center justify-between w-full mb-2.5">
+          <span id="qr-channel-badge" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full">
+            <span>●</span> 微信扫码支付
+          </span>
+          <label class="text-[11px] font-medium text-amber-700 hover:text-amber-800 underline cursor-pointer" title="支持上传您自己的微信/支付宝真实收款码图片">
+            替换真实收款码
+            <input type="file" accept="image/*" class="hidden" onchange="handleCustomQrUpload(event)" />
+          </label>
+        </div>
+
+        <!-- QR Visual Frame -->
+        <div class="relative p-2 bg-white rounded-2xl border-2 border-emerald-600/30 shadow-sm w-48 h-48 flex items-center justify-center overflow-hidden" id="qr-frame-box">
+          <!-- User's Real Payment QR Code Image (Auto-switches between WeChat & Alipay) -->
+          <img
+            id="custom-qr-img"
+            src="https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0485.jpeg"
+            alt="商家收款码"
+            class="w-full h-full object-contain rounded-lg"
+            onerror="this.classList.add('hidden'); document.getElementById('default-svg-qr').classList.remove('hidden');"
+          />
+          <!-- Fallback Crisp Vector QR Code (SVG) -->
+          <div id="default-svg-qr" class="hidden w-full h-full flex items-center justify-center">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <rect width="120" height="120" fill="#FFFFFF"/>
+              <!-- Top-Left Finder Pattern -->
+              <rect x="8" y="8" width="30" height="30" rx="4" fill="none" stroke="#1E293B" stroke-width="4"/>
+              <rect x="16" y="16" width="14" height="14" rx="2" fill="#1E293B"/>
+              <!-- Top-Right Finder Pattern -->
+              <rect x="82" y="8" width="30" height="30" rx="4" fill="none" stroke="#1E293B" stroke-width="4"/>
+              <rect x="90" y="16" width="14" height="14" rx="2" fill="#1E293B"/>
+              <!-- Bottom-Left Finder Pattern -->
+              <rect x="8" y="82" width="30" height="30" rx="4" fill="none" stroke="#1E293B" stroke-width="4"/>
+              <rect x="16" y="90" width="14" height="14" rx="2" fill="#1E293B"/>
+              <!-- Data Matrix Modules -->
+              <g fill="#1E293B">
+                <rect x="46" y="10" width="6" height="6" rx="1"/>
+                <rect x="58" y="10" width="6" height="12" rx="1"/>
+                <rect x="70" y="16" width="6" height="6" rx="1"/>
+                <rect x="46" y="24" width="12" height="6" rx="1"/>
+                <rect x="64" y="30" width="12" height="6" rx="1"/>
+                <rect x="10" y="46" width="12" height="6" rx="1"/>
+                <rect x="28" y="46" width="6" height="12" rx="1"/>
+                <rect x="16" y="58" width="6" height="12" rx="1"/>
+                <rect x="10" y="70" width="18" height="6" rx="1"/>
+                <rect x="46" y="46" width="6" height="6" rx="1"/>
+                <rect x="70" y="46" width="6" height="6" rx="1"/>
+                <rect x="46" y="70" width="6" height="6" rx="1"/>
+                <rect x="70" y="70" width="6" height="6" rx="1"/>
+                <rect x="84" y="46" width="12" height="6" rx="1"/>
+                <rect x="102" y="46" width="10" height="12" rx="1"/>
+                <rect x="84" y="60" width="6" height="14" rx="1"/>
+                <rect x="96" y="66" width="16" height="6" rx="1"/>
+                <rect x="46" y="84" width="12" height="6" rx="1"/>
+                <rect x="64" y="84" width="6" height="12" rx="1"/>
+                <rect x="46" y="98" width="6" height="14" rx="1"/>
+                <rect x="58" y="104" width="16" height="8" rx="1"/>
+                <rect x="82" y="84" width="14" height="6" rx="1"/>
+                <rect x="102" y="84" width="10" height="14" rx="1"/>
+                <rect x="82" y="96" width="8" height="16" rx="1"/>
+                <rect x="96" y="104" width="16" height="8" rx="1"/>
+              </g>
+              <!-- Center Brand / Channel Badge -->
+              <rect x="46" y="46" width="28" height="28" rx="6" fill="#FFFFFF"/>
+              <rect x="48" y="48" width="24" height="24" rx="5" id="qr-center-bg" fill="#07C160"/>
+              <text x="60" y="64" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold" id="qr-center-icon">微</text>
+            </svg>
+          </div>
+        </div>
+
+        <p class="text-xs text-stone-600 mt-2.5 font-medium" id="qr-scan-instruction">
+          请使用手机微信扫描上方二维码支付 <span class="font-bold text-amber-600" id="qr-amount-hint">¥299.00</span>
+        </p>
+        <p class="text-[11px] text-stone-400 mt-0.5">收款商户：智读全球 · LuminaBook AI 知识实验室</p>
+      </div>
+
+      <!-- Confirm Pay Button -->
+      <button
+        id="confirm-pay-btn"
+        onclick="processSimulatedPayment()"
+        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#113E35] to-[#1E293B] hover:opacity-95 text-white font-bold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition cursor-pointer"
+      >
+        <span id="confirm-pay-text">已完成扫码支付，立即解锁全站</span>
+      </button>
+
+      <p class="text-[11px] text-center text-stone-400 mt-2.5">
+        支持点击右上角「替换真实收款码」上传您的个人收款码图片
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & GEMINI API INTEGRATION                 -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. CURATED CLASSIC BOOKS DATABASE (8+ Masterpieces with Rich Depth)
+    // -----------------------------------------------------------------------
+    const PRESET_BOOKS = [
+      {
+        id: 'sapiens',
+        title: '人类简史：从动物到上帝',
+        englishTitle: 'Sapiens: A Brief History of Humankind',
+        author: '尤瓦尔·赫拉利 (Yuval Noah Harari)',
+        category: '哲学与历史',
+        readTime: '14分钟精读',
+        rating: '9.5',
+        isFreeSample: true,
+        coverGradient: 'from-amber-800 via-stone-800 to-slate-900',
+        coverAccent: '#F59E0B',
+        intro: '一部横跨十万年的人类演化史诗，揭示智人如何凭借“虚构故事的能力”建立大规模协作，最终主宰地球并迈向自我神化。',
+        thesis: '人类之所以能统治地球，并非因为个体更强壮，而是因为智人拥有创造并相信“共同虚构故事”（如国家、宗教、货币、公司）的独特能力，从而实现了百万级陌生人的灵活协作。',
+        insights: [
+          { title: '认知革命与“八卦/虚构”的力量', detail: '约7万年前的认知革命赋予智人讨论虚构事物的能力。公司、人权、国家在物理世界并不存在，却是维系大规模社会秩序的粘合剂。' },
+          { title: '农业革命是“史上最大的骗局”', detail: '小麦驯化了智人，而非智人驯化了小麦。农业虽然增加了人类种群总数，却让个体陷入更繁重的劳作、更单一的饮食与疾病之中。' },
+          { title: '金钱是人类最成功的互信系统', detail: '即便彼此仇恨的敌人也愿意接受同样的货币。金钱建立在“信任他人也会信任它”的心理闭环之上。' },
+          { title: '科学革命的本质是“承认无知”', detail: '现代科学突破传统的起点，在于承认“我们并不知道一切”，并将数学观察与帝国主义扩张、资本主义信贷紧密结合。' },
+          { title: '快乐的生化机制与未来智人的终结', detail: '主观幸福感更多取决于体内生化系统的预设基线，而非外部物质财富。基因工程与AI正推动智人向“神人”演进。' }
+        ],
+        chapters: [
+          { part: '第一部分：认知革命', summary: '探讨智人如何走出东非，凭借语言与想象力超越尼安德特人，并引发大型动物灭绝浪潮。' },
+          { part: '第二部分：农业革命', summary: '剖析定居生活如何催生私有制、阶级分化、文字记录系统以及维系帝国运转的想象秩序。' },
+          { part: '第三部分：人类的融合统一', summary: '揭示货币、帝国与普世宗教三大力量如何将分散的人类部落逐步整合为全球共同体。' },
+          { part: '第四部分：科学革命', summary: '分析近500年科学、资本与政治的共生引擎，以及现代社会在物质极大丰富下的意义危机。' }
+        ],
+        actions: [
+          '审视日常决策中的“想象秩序”：区分哪些是客观物理规律，哪些只是社会约定俗成的规则。',
+          '跳出消费主义陷阱：理解多巴胺的短暂性，将注意力投入到能带来长期心流与意义感的活动中。',
+          '保持跨学科历史视野：在评估当下技术变革（如AI）时，对照认知革命与工业革命的演化规律。'
+        ]
+      },
+      {
+        id: 'thinking-fast-slow',
+        title: '思考，快与慢',
+        englishTitle: 'Thinking, Fast and Slow',
+        author: '丹尼尔·卡尼曼 (Daniel Kahneman)',
+        category: '心理学与认知',
+        readTime: '15分钟精读',
+        rating: '9.4',
+        isFreeSample: true,
+        coverGradient: 'from-slate-800 via-indigo-950 to-slate-900',
+        coverAccent: '#38BDF8',
+        intro: '诺贝尔经济学奖得主卡尼曼毕生心血之作，彻底解构人类大脑双系统运作机制与数十种难以察觉的认知偏误。',
+        thesis: '人类大脑由直觉驱动的“系统1”和理性审慎的“系统2”共同支配；由于系统2天生懒惰，我们在绝大多数重要决策中都会被系统1的启发式偏见所误导。',
+        insights: [
+          { title: '双系统博弈：快思考与慢思考', detail: '系统1自动、快速、无意识运行，负责日常直觉；系统2耗费精力、缓慢且逻辑严密，但往往直接采纳系统1的草率提案。' },
+          { title: '损失厌恶 (Loss Aversion)', detail: '失去100元带来的痛苦，大约是获得100元带来快乐的2到2.5倍。这解释了为何投资者常死守亏损股票却过早卖出盈利股票。' },
+          { title: '锚定效应与可得性偏误', detail: '人们做估算时会无意识受先入为主数字的强烈牵引；同时高估脑海中容易浮现的戏剧性事件（如空难）的概率。' },
+          { title: '眼见即为事实 (WYSIATI)', detail: '系统1只根据手头有限的已知信息编造自洽故事，完全忽略“自己不知道什么”，导致过度自信。' },
+          { title: '经验自我与记忆自我的冲突', detail: '“峰终定律”表明，我们对一段经历的评价仅取决于峰值体验与结束瞬间的感受，过程长短几乎被忽略。' }
+        ],
+        chapters: [
+          { part: '第一部分：双系统机制', summary: '介绍注意力有限性、认知放松与认知紧张如何影响我们的判断准确度。' },
+          { part: '第二部分：启发法与偏见', summary: '深入剖析小数定律、锚定效应、可得性偏误以及回归均值等统计学直觉盲区。' },
+          { part: '第三部分：过度自信与决策', summary: '揭示专家预测的局限性，提出“事前验尸法”来打破团队盲目乐观。' },
+          { part: '第四部分：选择与前景理论', summary: '颠覆传统经济学“理性人”假设，系统阐述风险决策中的心理账户与框架效应。' }
+        ],
+        actions: [
+          '重大决策前强制启动“系统2”：使用清单检查法（Checklist）对抗直觉偏见。',
+          '运用“事前验尸法”：在项目启动前假设一年后彻底失败，倒推所有潜在致命风险。',
+          '采用“外部视角”做规划：参考同类项目的历史平均耗时与成功率，而非盲目相信内部乐观估算。'
+        ]
+      },
+      {
+        id: 'wealth-of-nations',
+        title: '国富论',
+        englishTitle: 'The Wealth of Nations',
+        author: '亚当·斯密 (Adam Smith)',
+        category: '商业与经济',
+        readTime: '16分钟精读',
+        rating: '9.3',
+        isFreeSample: false,
+        coverGradient: 'from-emerald-900 via-teal-950 to-slate-900',
+        coverAccent: '#FBBF24',
+        intro: '现代经济学奠基之作，系统阐明劳动分工、自由市场价格机制与国家财富增长的底层法则。',
+        thesis: '国家财富的源泉不是囤积金银，而是劳动生产率的提升；在自由竞争市场中，每个人追求自身利益的行为会在“看不见的手”引导下高效增进全社会福祉。',
+        insights: [
+          { title: '劳动分工是生产力飞跃的第一引擎', detail: '著名的制针厂案例证明，专业化分工能使人均产出提升数百倍，其背后是专注度提升、时间节省与工具革新。' },
+          { title: '看不见的手与价格信号机制', detail: '无需中央指令，供需变化引发的价格波动会自动引导资本与劳动力流向社会最紧缺的领域。' },
+          { title: '分工受限于市场范围', detail: '市场规模越大，分工就能越精细。因此水运交通便利与自由贸易是经济繁荣的先决条件。' },
+          { title: '警惕垄断与重商主义寻租', detail: '商人天然有联合抬价的倾向，政府应打破贸易壁垒与特许垄断，维护公平竞争环境。' },
+          { title: '政府的三大正当职能', detail: '国防安全、公正司法以及修建私人无力承担的公共基础设施与基础教育。' }
+        ],
+        chapters: [
+          { part: '第一、二篇：分工、货币与资本积累', summary: '阐述价值规律、工资利润地租分配，以及资本如何通过节俭与投资转化为生产动力。' },
+          { part: '第三、四篇：经济史与重商主义批判', summary: '复盘欧洲城乡发展路径，有力驳斥将贸易顺差等同于国家财富的重商主义谬误。' },
+          { part: '第五篇：君主或国家的收入与财政', summary: '提出著名的税收四原则（平等、确定、便利、经济）与公共财政边界。' }
+        ],
+        actions: [
+          '个人职业发展遵循“比较优势与专业化”：在细分高价值领域建立不可替代的技能深度。',
+          '商业定价与产品设计尊重供需信号，避免脱离真实市场需求的闭门造车。'
+        ]
+      },
+      {
+        id: 'poor-charlies-almanack',
+        title: '穷查理宝典：查理·芒格智慧箴言录',
+        englishTitle: "Poor Charlie's Almanack",
+        author: '彼得·考夫曼 编 (Charlie Munger)',
+        category: '商业与经济',
+        readTime: '13分钟精读',
+        rating: '9.6',
+        isFreeSample: true,
+        coverGradient: 'from-amber-900 via-red-950 to-stone-900',
+        coverAccent: '#FDE68A',
+        intro: '巴菲特黄金搭档查理·芒格毕生思想精粹，融合多元思维模型、逆向思考艺术与人类误判心理学。',
+        thesis: '想要在复杂的商业与人生中持续赢牌，必须掌握跨学科的“多元思维模型”格栅，并始终坚持逆向思考——先弄清楚哪里会死，然后永远别去那里。',
+        insights: [
+          { title: '多元思维模型格栅 (Latticework of Mental Models)', detail: '不要做“拿着铁锤的人，看什么都像钉子”。要掌握数学、物理、生物、心理学与经济学中最核心的100个底层模型。' },
+          { title: '逆向思考：反过来想，总是反过来想', detail: '与其思考如何才能成功，不如先列出导致人生与投资彻底失败的所有原因并坚决规避。' },
+          { title: '能力圈原则与极度耐心', detail: '明确知道自己能力的边界在哪里。好机会极其稀少，平时保持学习，一旦遇到确定性极高的机会就下重注。' },
+          { title: 'Lollapalooza 效应（多种心理倾向共振）', detail: '当多种心理学偏误（如社会认同、稀缺性、承诺一致）朝同一方向叠加时，会产生核爆级的非理性群体狂热。' },
+          { title: '配得上你想要的东西', detail: '获得幸福与成功最可靠的方法，是让自己配得上它们——保持终身阅读、诚实守信与延迟满足。' }
+        ],
+        chapters: [
+          { part: '芒格传略与生活准则', summary: '回顾芒格如何从律政界转战投资界，确立“以合理价格买入伟大企业”的价值投资进化论。' },
+          { part: '十一篇经典演讲全集', summary: '涵盖普世智慧的奥秘、商业管理陷阱及对现代金融投机泡沫的犀利剖析。' },
+          { part: '人类误判心理学二十五讲', summary: '系统总结激励机制超级威力、避免不一致性、剥夺超级反应等25种心理倾向。' }
+        ],
+        actions: [
+          '建立个人“错误清单”：每次做重大投资或职业决定前，对照检查是否触发了贪婪或从众心理。',
+          '每周跨界阅读一本非本专业核心书籍，持续扩充多元思维工具箱。'
+        ]
+      },
+      {
+        id: 'the-gene',
+        title: '基因传：众生之源',
+        englishTitle: 'The Gene: An Intimate History',
+        author: '悉达多·穆克吉 (Siddhartha Mukherjee)',
+        category: '科学前沿',
+        readTime: '15分钟精读',
+        rating: '9.4',
+        isFreeSample: false,
+        coverGradient: 'from-cyan-950 via-blue-950 to-slate-900',
+        coverAccent: '#22D3EE',
+        intro: '普利策奖得主穆克吉以文学笔触书写现代遗传学百年史，直面基因编辑时代人类自我改造的伦理终极拷问。',
+        thesis: '基因是承载生命遗传密码的物理实体，它与环境及表观遗传共同编织了人类的命运；随着CRISPR基因编辑技术的成熟，人类正从“解读基因组”迈入“重写生命代码”的临界点。',
+        insights: [
+          { title: '从孟德尔豌豆到双螺旋结构', detail: '遗传信息并非连续混合，而是由离散的颗粒（基因）传递；沃森与克里克破译DNA双螺旋揭示了复制与变异的化学本质。' },
+          { title: '中心法则与表观遗传学的修正', detail: 'DNA转录为RNA再翻译为蛋白质，但环境压力与生活方式可通过表观遗传标记在不改变序列的情况下调控基因开关。' },
+          { title: '优生学的历史惨痛教训', detail: '20世纪初对遗传决定论的误用曾酿成纳粹屠杀与强制绝育悲剧，警示科学必须受人文伦理约束。' },
+          { title: '基因治疗与CRISPR精准剪刀', detail: '基因测序成本指数级下降与CRISPR技术使根治单基因遗传病成为现实，但也打开了“设计婴儿”的潘多拉魔盒。' }
+        ],
+        chapters: [
+          { part: '第一至三部：遗传奥秘的破译与中心法则', summary: '追踪达尔文、孟德尔、摩尔根到人类基因组计划的科学接力赛。' },
+          { part: '第四至六部：后基因组时代与人类未来', summary: '探讨基因与精神疾病、性别认同、癌症免疫疗法以及基因编辑伦理边界。' }
+        ],
+        actions: [
+          '摒弃绝对的“基因宿命论”：理解健康与潜能是先天基因与后天环境持续互动的结果。',
+          '关注精准医疗与生物科技前沿趋势，理性看待基因检测报告。'
+        ]
+      },
+      {
+        id: 'tao-te-ching',
+        title: '道德经',
+        englishTitle: 'Tao Te Ching',
+        author: '老子 (Laozi)',
+        category: '哲学与历史',
+        readTime: '11分钟精读',
+        rating: '9.8',
+        isFreeSample: false,
+        coverGradient: 'from-stone-800 via-zinc-900 to-neutral-950',
+        coverAccent: '#D97706',
+        intro: '东方哲学智慧巅峰之作，以五千言道尽宇宙运行规律、逆向辩证思维与领导者“无为而治”的最高境界。',
+        thesis: '万物皆遵循自然演化的客观规律（道）；最高明的治理与处世智慧不是强行干预与控制，而是顺势而为、守柔不争、致虚守静（无为而无不为）。',
+        insights: [
+          { title: '道法自然与反者道之动', detail: '事物发展到极致必然向相反方向转化（物极必反）。懂得在巅峰时克制与退让，才能长久保全。' },
+          { title: '无为而无不为的领导力', detail: '“无为”不是消极躺平，而是不妄为、不折腾，尊重系统自组织规律，激发团队内在自发动力。' },
+          { title: '上善若水与柔弱胜刚强', detail: '水处众人之所恶而利万物而不争。真正的强大在于极致的韧性与适应力，而非僵硬的蛮力。' },
+          { title: '少则得，多则惑（减法哲学）', detail: '“为学日益，为道日损”。在信息过载的时代，剥离冗余欲望与执念，才能看清事物本质。' }
+        ],
+        chapters: [
+          { part: '《道经》（第1-37章）', summary: '阐述宇宙本源“道”的无形与永恒，探讨静观、无欲、不争的哲学根基。' },
+          { part: '《德经》（第38-81章）', summary: '聚焦“道”在治国理政、军事博弈与个人修身中的具体实践法则。' }
+        ],
+        actions: [
+          '在管理与育儿中践行“留白”：减少微观控制，设定清晰边界后给予充分信任空间。',
+          '定期做人生与工作“减法”：砍掉低价值消耗，聚焦真正顺应大势的核心事项。'
+        ]
+      },
+      {
+        id: 'innovators-dilemma',
+        title: '创新者的窘境',
+        englishTitle: "The Innovator's Dilemma",
+        author: '克莱顿·克里斯坦森 (Clayton M. Christensen)',
+        category: '商业与经济',
+        readTime: '13分钟精读',
+        rating: '9.2',
+        isFreeSample: false,
+        coverGradient: 'from-indigo-950 via-slate-900 to-zinc-900',
+        coverAccent: '#818CF8',
+        intro: '硅谷科技巨头必读圣经，深刻解释为何管理卓越、倾听客户的行业霸主总会被看似简陋的颠覆性技术击败。',
+        thesis: '大企业失败往往不是因为管理不善，恰恰是因为它们过于专注于满足现有主流客户的高利润需求，从而错失了初期性能较弱但更具成长潜力的“破坏性创新”市场。',
+        insights: [
+          { title: '延续性创新 vs 破坏性创新', detail: '延续性创新在现有性能维度上精益求精；破坏性创新则引入更简单、便宜、便捷的新价值主张，从低端或新市场切入并逐步逆袭。' },
+          { title: '价值网 (Value Network) 的束缚', detail: '企业的资源分配流程天然优先流向大客户和高毛利业务，导致内部无法孵化早期利润微薄的颠覆性项目。' },
+          { title: '性能过度供给 (Overshooting)', detail: '当主流产品技术性能超越用户实际吸收能力时，竞争焦点会从性能转向可靠性、便捷性与价格。' },
+          { title: '破局之道：设立独立子公司', detail: '成熟企业唯有成立完全独立的机构，匹配小型市场规模与独立成本结构，才能成功驾驭破坏性创新。' }
+        ],
+        chapters: [
+          { part: '第一部分：大企业为何会失败', summary: '通过硬盘驱动器与挖掘机行业变迁史，揭示成熟企业被颠覆的普遍规律。' },
+          { part: '第二部分：管理破坏性变革的法则', summary: '提出机构能力（资源、流程、价值观）理论及应对颠覆的实战组织架构方案。' }
+        ],
+        actions: [
+          '警惕“只听大客户声音”的盲区，密切观察边缘用户与非消费群体正在使用的替代方案。',
+          '探索全新业务模式时，赋予小团队独立的考核指标与试错预算。'
+        ]
+      },
+      {
+        id: 'guns-germs-steel',
+        title: '枪炮、病菌与钢铁：人类社会的命运',
+        englishTitle: 'Guns, Germs, and Steel',
+        author: '贾雷德·戴蒙德 (Jared Diamond)',
+        category: '哲学与历史',
+        readTime: '15分钟精读',
+        rating: '9.3',
+        isFreeSample: false,
+        coverGradient: 'from-emerald-950 via-stone-900 to-slate-950',
+        coverAccent: '#34D399',
+        intro: '打破种族优越论偏见，从地理环境、动植物驯化与大陆轴线视角解释为何欧亚文明率先征服世界。',
+        thesis: '各大陆人类社会发展速度的巨大差异，根本原因不在于人种智商差异，而在于地理环境差异——包括可驯化动植物物种的多寡以及大陆东西轴线对技术传播的便利性。',
+        insights: [
+          { title: '粮食生产的先发优势', detail: '新月沃地拥有小麦、大麦及牛羊猪等最易驯化的物种，率先实现粮食剩余，支撑起人口爆炸与专职阶层。' },
+          { title: '病菌是征服新大陆的隐形武器', detail: '欧亚人群长期与家畜共处演化出对天花、麻疹的免疫力；这些病菌传入美洲后消灭了超过90%的原住民。' },
+          { title: '大陆轴线走向决定技术扩散效率', detail: '欧亚大陆呈东西走向，同纬度气候相似，农作物与文字印刷术得以快速传播；美洲与非洲呈南北走向，跨越气候带极其艰难。' }
+        ],
+        chapters: [
+          { part: '第一、二部分：从伊甸园到粮食生产的兴起', summary: '分析为何只有少数地区独立演化出农业，以及地理禀赋如何决定起跑线。' },
+          { part: '第三、四部分：从粮食到枪炮、病菌与文字', summary: '揭示人口密度如何催生中央集权、技术创新与文字系统，最终塑造现代世界格局。' }
+        ],
+        actions: [
+          '评估个人或企业成败时，客观看待“平台生态与外部环境红利”，避免将时代运气全归功于个人能力。',
+          '主动置身于信息与技术高频流通的“东西向高连接网络”之中。'
+        ]
+      },
+      {
+        id: 'influence',
+        title: '影响力：说服的心理学',
+        englishTitle: 'Influence: The Psychology of Persuasion',
+        author: '罗伯特·西奥迪尼 (Robert B. Cialdini)',
+        category: '心理学与认知',
+        readTime: '12分钟精读',
+        rating: '9.3',
+        isFreeSample: false,
+        coverGradient: 'from-rose-950 via-slate-900 to-stone-900',
+        coverAccent: '#FB7185',
+        intro: '全球营销与沟通领域必读经典，揭示人类在信息过载下依赖的六大自动化顺从心理触发器。',
+        thesis: '人类大脑为了节省认知能量演化出“固定行为模式”；掌握互惠、承诺一致、社会认同、喜好、权威与稀缺六大原则，既能提升正向影响力，也能识破操纵陷阱。',
+        insights: [
+          { title: '互惠原则与“拒绝-后撤”战术', detail: '人天生讨厌亏欠感。先提出一个大要求被拒后退让到小要求，对方会将其视为你的让步而大幅提高答应概率。' },
+          { title: '承诺与一致原则', detail: '一旦人们公开做出微小承诺（哪怕只是写下一句话），内心就会产生强大压力去维持前后言行一致。' },
+          { title: '社会认同与多元无知', detail: '在不确定情境下，人们会通过观察他人的行为来决定自己怎么做，尤其在紧急情况下易导致“旁观者效应”。' },
+          { title: '稀缺原则与逆反心理', detail: '机会越少价值越高，“限时限量”与“失去威胁”能瞬间关闭理性思考，激发抢购冲动。' }
+        ],
+        chapters: [
+          { part: '影响力的武器与六大心理原则', summary: '结合卧底销售、慈善募捐与商业谈判案例，逐一拆解顺从心理的触发机制。' },
+          { part: '即时顺从时代的信息防卫术', summary: '教导读者如何在高压营销与信息洪流中识别人为制造的心理捷径。' }
+        ],
+        actions: [
+          '当感到“不买就亏了”的强烈紧迫感时，强制执行24小时冷静期以隔离稀缺性操纵。',
+          '在团队管理中，引导成员主动写下公开目标承诺，而非单向灌输指令。'
+        ]
+      }
+    ];
+
+    const CATEGORIES = [
+      '全部精选',
+      '商业与经济',
+      '哲学与历史',
+      '科学前沿',
+      '心理学与认知',
+      '传记与领导力'
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'luminabook_ai_state_v1';
+
+    let appState = {
+      tier: 'free', // 'free' | 'pro' | 'lifetime'
+      billingCycle: 'yearly', // 'monthly' | 'yearly'
+      selectedCategory: '全部精选',
+      accessFilter: 'all', // 'all' | 'free' | 'saved'
+      searchQuery: '',
+      savedBookIds: ['sapiens'],
+      customAiBooks: [],
+      dailyAiUsedCount: 0,
+      lastUsageDate: new Date().toDateString(),
+      currentBookId: null,
+      readerDepth: 'deep', // 'concise' | 'deep'
+      chatHistories: {} // { [bookId]: [ { role: 'ai'|'user', text: '...' } ] }
+    };
+
+    let selectedCheckoutPlan = 'pro';
+    let selectedPaymentMethod = 'wechat';
+    let userUploadedCustomQr = false;
+    const QR_IMAGE_URLS = {
+      wechat: 'https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0485.jpeg',
+      alipay: 'https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0486.jpeg',
+      card: 'https://raw.githubusercontent.com/shen369111-ship-it/shujijingdu/refs/heads/main/IMG_0485.jpeg'
+    };
+    let speechSynthesisUtterance = null;
+    let isSpeaking = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+          const today = new Date().toDateString();
+          if (appState.lastUsageDate !== today) {
+            appState.dailyAiUsedCount = 0;
+            appState.lastUsageDate = today;
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to load state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Failed to save state:', e);
+      }
+    }
+
+    function isProUser() {
+      return appState.tier === 'pro' || appState.tier === 'lifetime';
+    }
+
+    function getAllBooks() {
+      return [...appState.customAiBooks, ...PRESET_BOOKS];
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. TOAST NOTIFICATIONS (Replaces alert())
+    // -----------------------------------------------------------------------
+    function showToast(title, message = '', type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass =
+        type === 'gold'
+          ? 'border-amber-400 bg-[#113E35] text-white'
+          : type === 'success'
+          ? 'border-emerald-500 bg-white text-ink'
+          : 'border-stone-200 bg-white text-ink';
+
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-lg transition-all duration-300 transform translate-y-0 opacity-100 ${borderClass}`;
+      toast.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-xs sm:text-sm font-bold">${title}</p>
+            ${message ? `<p class="text-xs opacity-85 mt-0.5 leading-relaxed">${message}</p>` : ''}
+          </div>
+          <button onclick="this.parentElement.parentElement.remove()" class="text-xs opacity-60 hover:opacity-100 cursor-pointer">✕</button>
+        </div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. MEMBERSHIP & PRICING UI UPDATES
+    // -----------------------------------------------------------------------
+    function updateMembershipUI() {
+      const pro = isProUser();
+      const freeBtn = document.getElementById('toggle-free-btn');
+      const proBtn = document.getElementById('toggle-pro-btn');
+      const mobileBadge = document.getElementById('mobile-tier-badge');
+      const navUpgradeBtn = document.getElementById('navbar-upgrade-btn');
+      const navUpgradeText = document.getElementById('navbar-upgrade-text');
+      const quotaLabel = document.getElementById('ai-quota-label');
+      const planFreeBtn = document.getElementById('plan-free-btn');
+      const planProBtn = document.getElementById('plan-pro-btn');
+      const planLifetimeBtn = document.getElementById('plan-lifetime-btn');
+
+      if (pro) {
+        freeBtn.className = 'px-2.5 py-1 rounded-full text-xs font-medium text-stone-600 hover:text-ink transition cursor-pointer';
+        proBtn.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-[#113E35] text-amber-300 shadow-2xs transition flex items-center gap-1 cursor-pointer';
+        mobileBadge.textContent = appState.tier === 'lifetime' ? '👑 终身' : '👑 Pro';
+        mobileBadge.className = 'md:hidden px-2.5 py-1.5 rounded-full text-xs font-bold bg-[#113E35] text-amber-300 border border-amber-400/40 transition cursor-pointer';
+        navUpgradeText.textContent = appState.tier === 'lifetime' ? '终身学霸已激活' : 'Pro 会员已激活';
+        navUpgradeBtn.className = 'px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#113E35] text-amber-300 border border-amber-400/40 shadow-xs transition flex items-center gap-1.5 cursor-pointer';
+        quotaLabel.textContent = '👑 Pro 尊享特权：无限次 AI 深度拆解';
+        quotaLabel.className = 'font-semibold text-emerald-700';
+
+        planFreeBtn.textContent = '切换回免费版体验';
+        planProBtn.textContent = appState.tier === 'pro' ? '✓ 当前已开通 Pro 会员' : '已包含在终身版中';
+        planLifetimeBtn.textContent = appState.tier === 'lifetime' ? '✓ 当前已拥有终身学霸版' : '升级终身学霸版';
+      } else {
+        freeBtn.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-white text-ink shadow-2xs transition cursor-pointer';
+        proBtn.className = 'px-2.5 py-1 rounded-full text-xs font-medium text-stone-600 hover:text-ink transition flex items-center gap-1 cursor-pointer';
+        mobileBadge.textContent = '免费版';
+        mobileBadge.className = 'md:hidden px-2.5 py-1.5 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-300 transition cursor-pointer';
+        navUpgradeText.textContent = '升级 Pro 会员';
+        navUpgradeBtn.className = 'px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white shadow-sm hover:shadow transition flex items-center gap-1.5 cursor-pointer';
+
+        const remain = Math.max(0, 1 - appState.dailyAiUsedCount);
+        quotaLabel.textContent = `今日 AI 拆解额度：${remain}/1 次免费`;
+        quotaLabel.className = 'font-medium text-amber-700';
+
+        planFreeBtn.textContent = '当前为免费版';
+        planProBtn.textContent = '立即开通 Pro 会员';
+        planLifetimeBtn.textContent = '购买终身学霸版';
+      }
+
+      if (appState.currentBookId) {
+        openBookReader(appState.currentBookId, false);
+      }
+    }
+
+    function setBillingCycle(cycle) {
+      appState.billingCycle = cycle;
+      saveState();
+      const monthlyBtn = document.getElementById('billing-monthly-btn');
+      const yearlyBtn = document.getElementById('billing-yearly-btn');
+      const priceDisplay = document.getElementById('pro-price-display');
+      const periodDisplay = document.getElementById('pro-period-display');
+      const savingNote = document.getElementById('pro-saving-note');
+
+      if (cycle === 'monthly') {
+        monthlyBtn.className = 'px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-ink text-white shadow-2xs transition cursor-pointer';
+        yearlyBtn.className = 'px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-stone-600 hover:text-ink transition flex items-center gap-1.5 cursor-pointer';
+        priceDisplay.textContent = '¥39';
+        periodDisplay.textContent = '/ 月（灵活按月订阅）';
+        savingNote.textContent = '随时可取消，切换年付可立省 35%';
+      } else {
+        yearlyBtn.className = 'px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-ink text-white shadow-2xs transition flex items-center gap-1.5 cursor-pointer';
+        monthlyBtn.className = 'px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-stone-600 hover:text-ink transition cursor-pointer';
+        priceDisplay.textContent = '¥299';
+        periodDisplay.textContent = '/ 年（折合 ¥24.9/月）';
+        savingNote.textContent = '原价 ¥468/年，立省 ¥169';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. CATEGORY NAV & BOOKS GRID RENDERING
+    // -----------------------------------------------------------------------
+    function renderCategoryNav() {
+      const nav = document.getElementById('category-nav');
+      nav.innerHTML = CATEGORIES.map(cat => {
+        const active = appState.selectedCategory === cat;
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+              active
+                ? 'bg-[#113E35] text-white shadow-2xs'
+                : 'bg-white/80 hover:bg-white text-stone-600 border border-stone-200/80'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderBooksGrid() {
+      const grid = document.getElementById('books-grid');
+      const emptyState = document.getElementById('empty-state');
+      const countBadge = document.getElementById('book-count-badge');
+      const savedCountEl = document.getElementById('saved-count');
+
+      savedCountEl.textContent = appState.savedBookIds.length;
+
+      let books = getAllBooks();
+
+      if (appState.selectedCategory !== '全部精选') {
+        books = books.filter(b => b.category === appState.selectedCategory);
+      }
+
+      if (appState.accessFilter === 'free') {
+        books = books.filter(b => b.isFreeSample);
+      } else if (appState.accessFilter === 'saved') {
+        books = books.filter(b => appState.savedBookIds.includes(b.id));
+      }
+
+      if (appState.searchQuery.trim()) {
+        const q = appState.searchQuery.trim().toLowerCase();
+        books = books.filter(
+          b =>
+            b.title.toLowerCase().includes(q) ||
+            (b.englishTitle && b.englishTitle.toLowerCase().includes(q)) ||
+            b.author.toLowerCase().includes(q) ||
+            b.thesis.toLowerCase().includes(q) ||
+            b.insights.some(i => i.title.toLowerCase().includes(q))
+        );
+      }
+
+      countBadge.textContent = `${books.length} 本`;
+
+      if (books.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      const pro = isProUser();
+
+      grid.innerHTML = books
+        .map(book => {
+          const isSaved = appState.savedBookIds.includes(book.id);
+          const unlocked = pro || book.isFreeSample;
+          return `
+            <article
+              onclick="openBookReader('${book.id}')"
+              class="group bg-white rounded-2xl border border-stone-200/90 hover:border-amber-400/80 p-5 shadow-2xs hover:shadow-xl hover:shadow-stone-200/60 transition-all duration-300 flex flex-col justify-between cursor-pointer relative overflow-hidden"
+            >
+              <div>
+                <div class="flex gap-4">
+                  <!-- Editorial Stylized Book Cover -->
+                  <div class="w-20 h-28 rounded-xl bg-gradient-to-br ${book.coverGradient} p-2.5 flex flex-col justify-between shrink-0 book-cover-shadow group-hover:scale-[1.03] transition-transform">
+                    <span class="text-[9px] uppercase tracking-wider font-bold opacity-80 text-white truncate">${book.category}</span>
+                    <div class="font-serif-editorial text-white font-bold text-xs leading-snug line-clamp-3">${book.title}</div>
+                    <div class="w-5 h-0.5 rounded-full" style="background:${book.coverAccent || '#F59E0B'}"></div>
+                  </div>
+
+                  <!-- Meta & Title -->
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-1 mb-1.5">
+                      ${
+                        book.isAiGenerated
+                          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-100 text-purple-800">✦ AI 实时拆解</span>`
+                          : book.isFreeSample
+                          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800">限时免费全读</span>`
+                          : unlocked
+                          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">👑 Pro 已解锁</span>`
+                          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">👑 Pro 深度精读</span>`
+                      }
+                      <button
+                        type="button"
+                        onclick="event.stopPropagation(); toggleBookmarkById('${book.id}')"
+                        class="text-sm ${isSaved ? 'text-amber-500' : 'text-stone-300 hover:text-amber-400'} transition cursor-pointer"
+                        title="${isSaved ? '取消收藏' : '加入书架'}"
+                      >
+                        ★
+                      </button>
+                    </div>
+
+                    <h3 class="font-serif-editorial font-bold text-base sm:text-lg text-ink group-hover:text-[#113E35] transition line-clamp-1">
+                      ${book.title}
+                    </h3>
+                    <p class="text-xs text-stone-500 mt-0.5 truncate">${book.author}</p>
+
+                    <div class="flex items-center gap-2 mt-2 text-[11px] text-stone-400">
+                      <span class="text-amber-600 font-semibold">★ ${book.rating}</span>
+                      <span>·</span>
+                      <span>${book.readTime}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Core Thesis Preview -->
+                <div class="mt-4 pt-3.5 border-t border-stone-100">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">一句话核心主旨</p>
+                  <p class="text-xs sm:text-sm text-stone-700 leading-relaxed line-clamp-3">
+                    ${book.thesis}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Card Footer Action -->
+              <div class="mt-4 pt-3 flex items-center justify-between text-xs font-semibold">
+                <span class="text-stone-400">${book.insights.length} 大核心洞察</span>
+                <span class="text-[#113E35] group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                  ${unlocked ? '进入深度精读 →' : '免费试读主旨 →'}
+                </span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. IMMERSIVE DUAL-PANE BOOK READER & PAYWALL GATING
+    // -----------------------------------------------------------------------
+    function openBookReader(bookId, resetScroll = true) {
+      const book = getAllBooks().find(b => b.id === bookId);
+      if (!book) return;
+
+      appState.currentBookId = bookId;
+      const modal = document.getElementById('reader-modal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      if (resetScroll) {
+        document.getElementById('reader-scroll-area').scrollTop = 0;
+      }
+
+      const unlocked = isProUser() || book.isFreeSample;
+      const isSaved = appState.savedBookIds.includes(book.id);
+
+      document.getElementById('reader-header-title').textContent = book.title;
+      document.getElementById('reader-header-author').textContent = `${book.author} · ${book.readTime}`;
+      const headerBadge = document.getElementById('reader-header-badge');
+      if (unlocked) {
+        headerBadge.textContent = book.isFreeSample && !isProUser() ? '限免全读' : 'Pro 完整版';
+        headerBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 shrink-0';
+      } else {
+        headerBadge.textContent = '免费试读模式';
+        headerBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 shrink-0';
+      }
+
+      const bookmarkBtn = document.getElementById('reader-bookmark-btn');
+      bookmarkBtn.className = isSaved
+        ? 'p-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-600 transition cursor-pointer'
+        : 'p-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-600 transition cursor-pointer';
+
+      const coverSlot = document.getElementById('reader-cover-slot');
+      coverSlot.className = `w-28 h-40 rounded-xl shrink-0 book-cover-shadow bg-gradient-to-br ${book.coverGradient} p-3 flex flex-col justify-between`;
+      coverSlot.innerHTML = `
+        <span class="text-[10px] font-bold text-white/80">${book.category}</span>
+        <div class="font-serif-editorial text-white font-bold text-sm leading-snug">${book.title}</div>
+        <div class="w-6 h-1 rounded-full" style="background:${book.coverAccent || '#F59E0B'}"></div>
+      `;
+
+      document.getElementById('reader-category-tag').textContent = book.category;
+      document.getElementById('reader-rating-tag').textContent = `★ ${book.rating} 经典评分`;
+      document.getElementById('reader-time-tag').textContent = `· ${book.readTime}`;
+      document.getElementById('reader-main-title').textContent = book.title;
+      document.getElementById('reader-main-author').textContent = `${book.author} ${book.englishTitle ? `(${book.englishTitle})` : ''}`;
+      document.getElementById('reader-intro-desc').textContent = book.intro;
+      document.getElementById('reader-thesis').textContent = book.thesis;
+
+      const insightsList = document.getElementById('reader-insights-list');
+      const lockHint = document.getElementById('insights-lock-hint');
+      lockHint.textContent = unlocked ? `共 ${book.insights.length} 条核心洞察（已全解锁）` : '免费版可查看前 2 条，余下需 Pro 解锁';
+
+      insightsList.innerHTML = book.insights
+        .map((item, idx) => {
+          const itemLocked = !unlocked && idx >= 2;
+          if (itemLocked) {
+            return `
+              <div onclick="openCheckoutModal('pro')" class="p-5 rounded-2xl bg-white/70 border border-dashed border-amber-300 flex items-center justify-between gap-4 cursor-pointer hover:bg-amber-50/40 transition">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 font-bold text-xs flex items-center justify-center shrink-0">0${idx + 1}</span>
+                  <div>
+                    <h4 class="font-bold text-sm text-stone-700">${item.title}</h4>
+                    <p class="text-xs text-stone-400 mt-0.5">🔒 升级 Pro 会员解锁此条深度拆解与案例分析</p>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold shrink-0">解锁</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="p-5 rounded-2xl bg-white border border-stone-200/90 shadow-2xs">
+              <div class="flex items-start gap-3.5">
+                <span class="w-7 h-7 rounded-full bg-[#113E35] text-amber-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">0${idx + 1}</span>
+                <div>
+                  <h4 class="font-serif-editorial font-bold text-base text-ink">${item.title}</h4>
+                  <p class="text-sm text-stone-600 leading-relaxed mt-1.5">${item.detail}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const chaptersList = document.getElementById('reader-chapters-list');
+      chaptersList.innerHTML = book.chapters
+        .map(
+          ch => `
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-stone-200/80">
+            <h4 class="font-bold text-sm sm:text-base text-[#113E35]">${ch.part}</h4>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mt-1.5">${ch.summary}</p>
+          </div>
+        `
+        )
+        .join('');
+
+      const actionsList = document.getElementById('reader-actions-list');
+      actionsList.innerHTML = book.actions
+        .map(
+          act => `
+          <li class="flex items-start gap-2.5">
+            <span class="text-amber-600 font-bold mt-0.5">✦</span>
+            <span class="leading-relaxed">${act}</span>
+          </li>
+        `
+        )
+        .join('');
+
+      const deepSections = document.getElementById('reader-deep-sections');
+      const paywallOverlay = document.getElementById('reader-paywall-overlay');
+      const tutorMask = document.getElementById('tutor-paywall-mask');
+
+      if (unlocked) {
+        deepSections.classList.remove('blur-xs', 'select-none', 'pointer-events-none', 'max-h-[260px]', 'overflow-hidden');
+        paywallOverlay.classList.add('hidden');
+        tutorMask.classList.add('hidden');
+      } else {
+        deepSections.classList.add('blur-xs', 'select-none', 'pointer-events-none', 'max-h-[260px]', 'overflow-hidden');
+        paywallOverlay.classList.remove('hidden');
+        tutorMask.classList.remove('hidden');
+      }
+
+      setReaderDepth(appState.readerDepth);
+      initTutorChatForBook(book);
+    }
+
+    function closeReaderModal() {
+      stopAudioPodcast();
+      document.getElementById('reader-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+      appState.currentBookId = null;
+    }
+
+    function setReaderDepth(depth) {
+      appState.readerDepth = depth;
+      const conciseBtn = document.getElementById('mode-concise-btn');
+      const deepBtn = document.getElementById('mode-deep-btn');
+      const sectionChapters = document.getElementById('section-chapters');
+
+      if (depth === 'concise') {
+        conciseBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-ink shadow-2xs transition cursor-pointer';
+        deepBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-stone-500 hover:text-ink transition cursor-pointer';
+        sectionChapters.classList.add('hidden');
+      } else {
+        deepBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-ink shadow-2xs transition cursor-pointer';
+        conciseBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-stone-500 hover:text-ink transition cursor-pointer';
+        sectionChapters.classList.remove('hidden');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. AI REAL-TIME BOOK DECONSTRUCTOR (Gemini API + Smart Fallback)
+    // -----------------------------------------------------------------------
+    function quickFillAndGenerate(bookTitle) {
+      const input = document.getElementById('ai-book-input');
+      input.value = bookTitle;
+      document.getElementById('ai-generate-form').dispatchEvent(new Event('submit'));
+    }
+
+    function triggerAiFromSearch() {
+      const q = document.getElementById('global-search').value.trim();
+      if (q) {
+        quickFillAndGenerate(q);
+      }
+    }
+
+    document.getElementById('ai-generate-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('ai-book-input');
+      const rawTitle = input.value.trim();
+      if (!rawTitle) return;
+
+      if (!isProUser() && appState.dailyAiUsedCount >= 1) {
+        showToast(
+          '今日免费 AI 拆解次数已用完',
+          '升级 Pro 会员即可无限次输入任意书名即时生成深度精读！',
+          'gold'
+        );
+        openCheckoutModal('pro');
+        return;
+      }
+
+      const btn = document.getElementById('ai-generate-btn');
+      const btnText = document.getElementById('ai-btn-text');
+      const loadingPanel = document.getElementById('ai-loading-panel');
+      const loadingTitle = document.getElementById('ai-loading-title');
+      const loadingStep = document.getElementById('ai-loading-step');
+
+      btn.disabled = true;
+      btnText.textContent = 'AI 深度拆解中...';
+      loadingPanel.classList.remove('hidden');
+      loadingTitle.textContent = `正在深度研读《${rawTitle.replace(/[《》]/g, '')}》...`;
+      loadingStep.textContent = 'Gemini 知识引擎正在提炼核心命题、五大洞察与章节结构';
+
+      try {
+        const generatedBook = await generateBookSummaryWithGemini(rawTitle);
+        appState.customAiBooks.unshift(generatedBook);
+        if (!isProUser()) {
+          appState.dailyAiUsedCount += 1;
+        }
+        saveState();
+        updateMembershipUI();
+        renderBooksGrid();
+        input.value = '';
+        showToast('✦ AI 深度拆解完成', `已为您生成《${generatedBook.title}》结构化精读报告`, 'success');
+        openBookReader(generatedBook.id);
+      } catch (err) {
+        console.error(err);
+        showToast('生成遇到波动，已切换至智能离线解析', '', 'info');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'AI 深度拆解';
+        loadingPanel.classList.add('hidden');
+      }
+    });
+
+    async function generateBookSummaryWithGemini(bookQuery) {
+      const apiKey = '';
+      const cleanName = bookQuery.replace(/[《》]/g, '').trim();
+
+      if (apiKey) {
+        const prompt = `你是一位世界顶级的学者与商业思想家。请对书籍《${cleanName}》进行结构化深度精读拆解，严格返回如下 JSON 格式（不要包含 markdown 代码块标记）：
+{
+  "title": "书名",
+  "englishTitle": "英文原名",
+  "author": "作者姓名",
+  "category": "从以下选一：商业与经济、哲学与历史、科学前沿、心理学与认知、传记与领导力",
+  "intro": "80字以内的权威导读",
+  "thesis": "100字以内的一句话核心主旨",
+  "insights": [
+    {"title": "核心观点1标题", "detail": "100字左右的深度阐释"},
+    {"title": "核心观点2标题", "detail": "100字左右的深度阐释"},
+    {"title": "核心观点3标题", "detail": "100字左右的深度阐释"},
+    {"title": "核心观点4标题", "detail": "100字左右的深度阐释"},
+    {"title": "核心观点5标题", "detail": "100字左右的深度阐释"}
+  ],
+  "chapters": [
+    {"part": "第一部分/核心模块一", "summary": "主要内容总结"},
+    {"part": "第二部分/核心模块二", "summary": "主要内容总结"},
+    {"part": "第三部分/核心模块三", "summary": "主要内容总结"}
+  ],
+  "actions": ["可落地的现实行动建议1", "可落地的现实行动建议2", "可落地的现实行动建议3"]
+}`;
+
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }
+        );
+
+        if (resp.ok) {
+          const data = await resp.json();
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) {
+            const parsed = JSON.parse(text);
+            return {
+              id: 'ai-' + Date.now(),
+              title: parsed.title || cleanName,
+              englishTitle: parsed.englishTitle || '',
+              author: parsed.author || '知名作者',
+              category: CATEGORIES.includes(parsed.category) ? parsed.category : '商业与经济',
+              readTime: '12分钟精读',
+              rating: '9.5',
+              isFreeSample: true,
+              isAiGenerated: true,
+              coverGradient: 'from-[#113E35] via-emerald-900 to-slate-900',
+              coverAccent: '#F59E0B',
+              intro: parsed.intro,
+              thesis: parsed.thesis,
+              insights: parsed.insights || [],
+              chapters: parsed.chapters || [],
+              actions: parsed.actions || []
+            };
+          }
+        }
+      }
+
+      await new Promise(r => setTimeout(r, 950));
+      return buildHighQualityFallbackSummary(cleanName);
+    }
+
+    function buildHighQualityFallbackSummary(title) {
+      const presets = {
+        '原则': {
+          title: '原则：生活和工作',
+          englishTitle: 'Principles: Life and Work',
+          author: '瑞·达利欧 (Ray Dalio)',
+          category: '商业与经济',
+          intro: '全球最大对冲基金桥水创始人达利欧40年管理与投资实战结晶，将人生与组织决策转化为可迭代的算法化原则。',
+          thesis: '成功的关键在于把生活和工作视为一台可被拆解优化的机器：拥抱极度求真与极度透明，在“痛苦+反思=进步”的循环中建立系统化决策原则。',
+          insights: [
+            { title: '痛苦 + 反思 = 进步', detail: '痛苦是系统发出的进化信号。直面错误并深入剖析根源（而非逃避），才能提炼出防止重蹈覆辙的底层原则。' },
+            { title: '极度求真与极度透明', detail: '建立创意择优（Idea Meritocracy）的组织文化，让最好的观点胜出，而非让权力或资历决定对错。' },
+            { title: '五步流程实现人生目标', detail: '清晰设定目标 → 发现问题 → 诊断根源 → 设计方案 → 坚定执行，每一步都需要截然不同的思维能力。' },
+            { title: '克服两大障碍：自我意识与思维盲点', detail: '杏仁核触发的防御心理会阻止我们承认弱点；唯有引入可信度加权决策，才能突破个人认知局限。' },
+            { title: '像设计机器一样管理团队', detail: '管理者不应亲自处理每个琐事，而应站在高处俯视“机器与人”的匹配度，持续迭代系统。' }
+          ],
+          chapters: [
+            { part: '第一部分：我的历程', summary: '回顾达利欧从1982年预测失误破产到创立桥水帝国的跌宕经历。' },
+            { part: '第二部分：生活原则', summary: '阐述拥抱现实、五步进化法、理解人与人脑差异及科学决策工具。' },
+            { part: '第三部分：工作原则', summary: '详解如何打造创意择优文化、用人之道与可信度加权投票系统。' }
+          ],
+          actions: [
+            '建立个人“痛苦日志”：每次遭遇挫折或判断失误时，记录当时触发的情绪与背后的深层假设。',
+            '重要决策前咨询至少两位在相关领域拥有成功记录的“高可信度”专家意见。'
+          ]
+        },
+        '纳瓦尔宝典': {
+          title: '纳瓦尔宝典：财富与幸福指南',
+          englishTitle: 'The Almanack of Naval Ravikant',
+          author: '埃里克·乔根森 (Eric Jorgenson)',
+          category: '商业与经济',
+          intro: '硅谷传奇天使投资人纳瓦尔·拉维坎特十年思想精华，揭示不靠运气致富的杠杆法则与内在平静之道。',
+          thesis: '真正的财富是在你睡觉时也能为你赚钱的资产；致富的核心在于培养不可替代的“专长”，并利用代码与媒体等零边际成本杠杆放大判断力。',
+          insights: [
+            { title: '追求财富，而不是金钱或地位', detail: '金钱只是转移财富的工具，地位是零和博弈；创造社会尚未拥有但渴望的长期资产才是正和游戏。' },
+            { title: '专长 (Specific Knowledge) 无法通过培训获得', detail: '专长往往藏在你的天赋与童年热爱交汇处——对你而言像玩耍，对别人而言像苦工。' },
+            { title: '新时代的三大杠杆：劳动力、资本与无许可杠杆', detail: '代码与媒体是最民主的杠杆，无需他人批准即可零边际成本复制给全球数亿人。' },
+            { title: '打造良好判断力，而非盲目勤奋', detail: '在杠杆时代，方向选择的重要性远超努力程度。每天留出空白时间深度思考与阅读经典。' },
+            { title: '幸福是一种可以习得的技能', detail: '幸福就是内心没有缺失感。减少对外部结果的执念，活在当下并掌控自己的注意力。' }
+          ],
+          chapters: [
+            { part: '第一部分：财富积累法则', summary: '拆解专长、责任感、杠杆效应与长期主义复利的底层逻辑。' },
+            { part: '第二部分：幸福哲学与自我修养', summary: '探讨欲望契约、冥想内观、健康基石与精神自由的实践路径。' }
+          ],
+          actions: [
+            '审计当前工作属性：思考如何将重复性劳动转化为可复制的代码、内容或标准化产品。',
+            '设立“时薪心理底线”：大胆外包低于自身时薪的杂务，释放时间用于高杠杆思考。'
+          ]
+        },
+        '反脆弱': {
+          title: '反脆弱：从不确定性中获益',
+          englishTitle: 'Antifragile: Things That Gain from Disorder',
+          author: '纳西姆·塔勒布 (Nassim Nicholas Taleb)',
+          category: '哲学与历史',
+          intro: '《黑天鹅》作者塔勒布重磅哲思巨著，提出超越“强韧”的全新概念——在波动、混乱与冲击中反而愈发强大的系统属性。',
+          thesis: '世界上存在三类事物：脆弱的（厌恶波动）、强韧的（抵抗波动）与反脆弱的（热爱波动并从黑天鹅冲击中进化获益）；构建反脆弱人生的核心是“杠铃策略”。',
+          insights: [
+            { title: '反脆弱不仅仅是复原力', detail: '强韧者在冲击后保持原样，而反脆弱者像人体肌肉与免疫系统一样，需要适度压力刺激才能变得更强。' },
+            { title: '杠铃策略 (Barbell Strategy)', detail: '放弃平庸的中间路线：将85%-90%资源配置在极度安全保守的领域，10%-15%投入高风险高赔率的创新赌注。' },
+            { title: '否定法 (Via Negativa) 与减法智慧', detail: '通过剔除有害因素（如垃圾食品、有毒社交、过度干预）获得改善，远比盲目叠加复杂补药更有效。' },
+            { title: '非线性与凸性效应', detail: '当潜在收益无限而最大损失有限时，不确定性与波动率越大，你的期望收益就越高。' },
+            { title: '切身利益 (Skin in the Game)', detail: '永远不要听信那些不用为自己建议承担下行风险的“空谈专家”的预测。' }
+          ],
+          chapters: [
+            { part: '第一、二卷：反脆弱性导论与现代化之殇', summary: '批判过度平滑波动的脆弱官僚体系与宏观预测幻想。' },
+            { part: '第三至七卷：非预测性世界观与杠铃法则', summary: '提供投资、职业、健康与创新领域的实战反脆弱操作手册。' }
+          ],
+          actions: [
+            '在财务与职业中部署“杠铃结构”：守住稳定现金流底线，同时保留低成本试错副业或期权机会。',
+            '减少对碎片化新闻的关注，用经典著作过滤日常噪音。'
+          ]
+        }
+      };
+
+      const matchedKey = Object.keys(presets).find(k => title.includes(k));
+      if (matchedKey) {
+        return {
+          id: 'ai-' + Date.now(),
+          ...presets[matchedKey],
+          readTime: '13分钟精读',
+          rating: '9.6',
+          isFreeSample: true,
+          isAiGenerated: true,
+          coverGradient: 'from-[#113E35] via-teal-900 to-slate-900',
+          coverAccent: '#F59E0B'
+        };
+      }
+
+      return {
+        id: 'ai-' + Date.now(),
+        title: title,
+        englishTitle: 'AI Deep Synthesis Edition',
+        author: '全球经典精读库 · AI 提炼',
+        category: '商业与经济',
+        readTime: '12分钟精读',
+        rating: '9.4',
+        isFreeSample: true,
+        isAiGenerated: true,
+        coverGradient: 'from-[#113E35] via-slate-800 to-zinc-900',
+        coverAccent: '#FBBF24',
+        intro: `《${title}》是一部深入探讨系统演化、认知升级与底层规律的重要著作，为读者提供了应对复杂世界的关键思维框架。`,
+        thesis: `《${title}》的核心命题在于揭示表象背后的第一性原理：唯有打破线性直觉惯性，建立结构化反馈闭环，才能在长期不确定性中构建持续复利优势。`,
+        insights: [
+          { title: '第一性原理与底层逻辑重构', detail: `《${title}》指出，大多数困境源于沿用过时的经验假设；回到事物最基本的公理出发推演，往往能发现全新破局点。` },
+          { title: '系统动力学与非线性复利', detail: '微小的关键变量在时间复利与正反馈回路作用下，会引发指数级相变，耐心等待临界点至关重要。' },
+          { title: '认知边界与逆向风险控制', detail: '识别自身能力圈边界，在追求高赔率机会的同时严格锁死下行毁灭性风险。' },
+          { title: '从知到行的最小闭环实验', detail: '理论的价值在于验证；通过低成本快速试错收集真实市场反馈，持续校准行动方向。' },
+          { title: '长期主义与跨学科视野融合', detail: '将单一领域方法论与心理学、经济学底层规律打通，形成抗周期的持久竞争力。' }
+        ],
+        chapters: [
+          { part: '第一部分：问题本质与历史演进', summary: `剖析《${title}》所探讨核心议题的时代背景与传统认知误区。` },
+          { part: '第二部分：核心方法论与模型拆解', summary: '系统呈现全书最具价值的理论框架、关键案例与量化规律。` },
+          { part: '第三部分：实战应用与未来推演', summary: '将抽象原则转化为个人与组织可执行的长期战略指南。' }
+        ],
+        actions: [
+          `提炼《${title}》中最触动你的一个核心模型，本周内在一个具体工作或生活场景中完成实践验证。`,
+          '使用右侧「AI 伴读导师」针对你最关心的具体章节或现实困惑进行深度追问。'
+        ]
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. AI BOOK TUTOR CHAT & AUDIO PODCAST & MARKDOWN EXPORT
+    // -----------------------------------------------------------------------
+    function initTutorChatForBook(book) {
+      if (!appState.chatHistories[book.id]) {
+        appState.chatHistories[book.id] = [
+          {
+            role: 'ai',
+            text: `你好！我是你的《${book.title}》专属 AI 伴读导师。你可以随时向我追问书中的核心悖论、现实商业案例，或让我帮你把书中理论应用到你的具体问题中。`
+          }
+        ];
+      }
+      renderTutorMessages(book.id);
+
+      const promptsEl = document.getElementById('tutor-quick-prompts');
+      const suggestions = [
+        '这本书最大的局限性是什么？',
+        '举一个现实生活中的应用案例',
+        '用 3 句话总结给职场人'
+      ];
+      promptsEl.innerHTML = suggestions
+        .map(
+          s => `
+          <button
+            type="button"
+            onclick="sendTutorQuestion('${s}')"
+            class="px-2.5 py-1 rounded-full bg-white hover:bg-amber-50 border border-stone-200 text-[11px] text-stone-600 whitespace-nowrap transition cursor-pointer"
+          >
+            ${s}
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function renderTutorMessages(bookId) {
+      const container = document.getElementById('tutor-chat-messages');
+      const msgs = appState.chatHistories[bookId] || [];
+      container.innerHTML = msgs
+        .map(m => {
+          if (m.role === 'user') {
+            return `
+              <div class="flex justify-end">
+                <div class="bg-[#113E35] text-white px-3.5 py-2.5 rounded-2xl rounded-tr-xs max-w-[85%] leading-relaxed shadow-2xs">
+                  ${escapeHTML(m.text)}
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex justify-start">
+              <div class="bg-[#FAF9F6] border border-stone-200/90 text-ink px-3.5 py-2.5 rounded-2xl rounded-tl-xs max-w-[90%] leading-relaxed">
+                ${escapeHTML(m.text)}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    document.getElementById('tutor-chat-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('tutor-chat-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      sendTutorQuestion(q);
+    });
+
+    function sendTutorQuestion(question) {
+      if (!isProUser()) {
+        openCheckoutModal('pro');
+        return;
+      }
+      const bookId = appState.currentBookId;
+      const book = getAllBooks().find(b => b.id === bookId);
+      if (!book) return;
+
+      appState.chatHistories[bookId].push({ role: 'user', text: question });
+      renderTutorMessages(bookId);
+
+      setTimeout(() => {
+        const reply = generateTutorSmartReply(book, question);
+        appState.chatHistories[bookId].push({ role: 'ai', text: reply });
+        saveState();
+        renderTutorMessages(bookId);
+      }, 450);
+    }
+
+    function generateTutorSmartReply(book, q) {
+      if (q.includes('局限') || q.includes('批判') || q.includes('缺点')) {
+        return `关于《${book.title}》的批判性视角：${book.author}构建了极具穿透力的核心模型（“${book.thesis.slice(0, 32)}...”），但在实际应用时需注意边界条件——任何宏观理论在面对极端黑天鹅事件或跨文化语境时都需结合具体情境动态修正，切忌教条主义生搬硬套。`;
+      }
+      if (q.includes('案例') || q.includes('应用')) {
+        const firstInsight = book.insights[0];
+        return `结合《${book.title}》中的“${firstInsight.title}”：在现代商业与个人成长中，你可以先将面临的复杂问题拆解为最小可验证单元，对照书中提出的“${book.actions[0]}”执行一周复盘，就能直观感受到认知杠杆带来的效率跃升。`;
+      }
+      return `基于《${book.title}》的核心思想（${book.thesis}），针对你提到的“${q}”：最关键的启发是回归底层规律，优先聚焦${book.insights[0].title}，同时兼顾${book.insights[1]?.title || '长期复利积累'}。建议你从今天即可落地的第一步开始：${book.actions[0]}`;
+    }
+
+    function toggleAudioPodcast() {
+      const book = getAllBooks().find(b => b.id === appState.currentBookId);
+      if (!book) return;
+      if (!isProUser() && !book.isFreeSample) {
+        showToast('AI 语音播客为 Pro 会员专享', '升级即可随时随地语音听全站经典精读。', 'gold');
+        openCheckoutModal('pro');
+        return;
+      }
+
+      const bar = document.getElementById('audio-player-bar');
+      if (!bar.classList.contains('hidden')) {
+        stopAudioPodcast();
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      startSpeechReading(book);
+    }
+
+    function startSpeechReading(book) {
+      if (!('speechSynthesis' in window)) {
+        document.getElementById('audio-status-text').textContent = '当前浏览器不支持语音合成，已开启模拟播客进度展示。';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const script = `欢迎收听智读全球 AI 播客精读。今天为您拆解的是《${book.title}》，作者${book.author}。本书的核心主旨是：${book.thesis}。第一大核心观点：${book.insights[0].title}，${book.insights[0].detail}`;
+      speechSynthesisUtterance = new SpeechSynthesisUtterance(script);
+      speechSynthesisUtterance.lang = 'zh-CN';
+      speechSynthesisUtterance.rate = parseFloat(document.getElementById('speech-rate-select').value || '1.0');
+      speechSynthesisUtterance.onend = () => {
+        isSpeaking = false;
+        document.getElementById('audio-play-pause-btn').textContent = '▶';
+      };
+      window.speechSynthesis.speak(speechSynthesisUtterance);
+      isSpeaking = true;
+      document.getElementById('audio-play-pause-btn').textContent = '❚❚';
+      document.getElementById('audio-status-text').textContent = `正在播报：《${book.title}》核心精读...`;
+    }
+
+    function toggleSpeechPlayPause() {
+      if (!('speechSynthesis' in window)) return;
+      const btn = document.getElementById('audio-play-pause-btn');
+      if (isSpeaking) {
+        window.speechSynthesis.pause();
+        isSpeaking = false;
+        btn.textContent = '▶';
+      } else {
+        window.speechSynthesis.resume();
+        isSpeaking = true;
+        btn.textContent = '❚❚';
+      }
+    }
+
+    function changeSpeechRate() {
+      const book = getAllBooks().find(b => b.id === appState.currentBookId);
+      if (book && !document.getElementById('audio-player-bar').classList.contains('hidden')) {
+        startSpeechReading(book);
+      }
+    }
+
+    function stopAudioPodcast() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      isSpeaking = false;
+      document.getElementById('audio-player-bar').classList.add('hidden');
+    }
+
+    function exportMarkdownNotes() {
+      const book = getAllBooks().find(b => b.id === appState.currentBookId);
+      if (!book) return;
+      if (!isProUser() && !book.isFreeSample) {
+        showToast('一键导出笔记为 Pro 会员特权', '升级 Pro 即可导出完整 Markdown / Notion 读书卡片。', 'gold');
+        openCheckoutModal('pro');
+        return;
+      }
+
+      const md = [
+        `# 《${book.title}》深度精读笔记`,
+        `- **作者**：${book.author}`,
+        `- **分类**：${book.category} | **整理**：智读全球 LuminaBook AI`,
+        ``,
+        `## 💡 一句话核心主旨`,
+        `> ${book.thesis}`,
+        ``,
+        `## 🔑 五大核心观点`,
+        ...book.insights.map((ins, i) => `${i + 1}. **${ins.title}**：${ins.detail}`),
+        ``,
+        `## 📖 章节脉络总结`,
+        ...book.chapters.map(ch => `- **${ch.part}**：${ch.summary}`),
+        ``,
+        `## 🎯 现实行动指南`,
+        ...book.actions.map(act => `- [ ] ${act}`)
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = md;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      showToast('✓ Markdown 笔记已复制到剪贴板', '可直接粘贴至 Notion、Obsidian 或飞书文档！', 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. CHECKOUT & DUAL QR PAYMENT MODAL LOGIC
+    // -----------------------------------------------------------------------
+    function openCheckoutModal(planType) {
+      selectedCheckoutPlan = planType;
+      const modal = document.getElementById('checkout-modal');
+      const titleEl = document.getElementById('checkout-plan-title');
+      const descEl = document.getElementById('checkout-plan-desc');
+      const discountEl = document.getElementById('checkout-discount-text');
+      const priceEl = document.getElementById('checkout-final-price');
+
+      if (planType === 'lifetime') {
+        titleEl.textContent = '终身学霸版（一次性买断）';
+        descEl.textContent = '终身永久全站畅读 + 私人年度书单特权';
+        discountEl.textContent = '-¥400.00';
+        priceEl.textContent = '¥899.00';
+      } else if (appState.billingCycle === 'monthly') {
+        titleEl.textContent = 'Pro 智读会员（月付版）';
+        descEl.textContent = '1 个月全站畅读与 AI 深度拆解权限';
+        discountEl.textContent = '-¥10.00';
+        priceEl.textContent = '¥39.00';
+      } else {
+        titleEl.textContent = 'Pro 智读会员（年付特惠）';
+        descEl.textContent = '12 个月全站畅读与无限 AI 伴读权限';
+        discountEl.textContent = '-¥169.00';
+        priceEl.textContent = '¥299.00';
+      }
+
+      modal.classList.remove('hidden');
+      selectPaymentMethod(selectedPaymentMethod || 'wechat');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      ['wechat', 'alipay', 'card'].forEach(m => {
+        const btn = document.getElementById(`pay-${m}`);
+        if (!btn) return;
+        if (m === method) {
+          btn.className = 'pay-method-btn p-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/50 flex flex-col items-center gap-1 cursor-pointer transition';
+        } else {
+          btn.className = 'pay-method-btn p-2.5 rounded-xl border border-stone-200 hover:bg-stone-50 flex flex-col items-center gap-1 cursor-pointer transition';
+        }
+      });
+
+      const methodConfigs = {
+        wechat: {
+          frameBorder: 'border-emerald-600/40',
+          badgeClass: 'inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full',
+          badgeText: '<span>●</span> 微信扫码支付',
+          centerBg: '#07C160',
+          centerChar: '微',
+          appName: '手机微信'
+        },
+        alipay: {
+          frameBorder: 'border-sky-600/40',
+          badgeClass: 'inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-100/80 px-2.5 py-0.5 rounded-full',
+          badgeText: '<span>●</span> 支付宝扫码支付',
+          centerBg: '#1677FF',
+          centerChar: '支',
+          appName: '手机支付宝'
+        },
+        card: {
+          frameBorder: 'border-amber-600/40',
+          badgeClass: 'inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-100/80 px-2.5 py-0.5 rounded-full',
+          badgeText: '<span>●</span> 云闪付 / 银行卡扫码',
+          centerBg: '#D97706',
+          centerChar: '闪',
+          appName: '云闪付或手机银行'
+        }
+      };
+
+      const activeCfg = methodConfigs[method] || methodConfigs.wechat;
+      const frameBox = document.getElementById('qr-frame-box');
+      const badgeEl = document.getElementById('qr-channel-badge');
+      const centerBg = document.getElementById('qr-center-bg');
+      const centerIcon = document.getElementById('qr-center-icon');
+      const scanInst = document.getElementById('qr-scan-instruction');
+      const currentPrice = document.getElementById('checkout-final-price').textContent;
+      const customQrImg = document.getElementById('custom-qr-img');
+      const defaultSvgQr = document.getElementById('default-svg-qr');
+
+      if (frameBox) frameBox.className = `relative p-2 bg-white rounded-2xl border-2 ${activeCfg.frameBorder} shadow-sm w-48 h-48 flex items-center justify-center overflow-hidden`;
+      if (badgeEl) {
+        badgeEl.className = activeCfg.badgeClass;
+        badgeEl.innerHTML = activeCfg.badgeText;
+      }
+      if (!userUploadedCustomQr && customQrImg && QR_IMAGE_URLS[method]) {
+        customQrImg.classList.remove('hidden');
+        if (defaultSvgQr) defaultSvgQr.classList.add('hidden');
+        customQrImg.src = QR_IMAGE_URLS[method];
+      }
+      if (centerBg) centerBg.setAttribute('fill', activeCfg.centerBg);
+      if (centerIcon) centerIcon.textContent = activeCfg.centerChar;
+      if (scanInst) {
+        scanInst.innerHTML = `请使用${activeCfg.appName}扫描上方二维码支付 <span class="font-bold text-amber-600" id="qr-amount-hint">${currentPrice}</span>`;
+      }
+    }
+
+    function handleCustomQrUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        userUploadedCustomQr = true;
+        const defaultSvg = document.getElementById('default-svg-qr');
+        const customImg = document.getElementById('custom-qr-img');
+        customImg.src = e.target.result;
+        customImg.classList.remove('hidden');
+        defaultSvg.classList.add('hidden');
+        showToast('收款码已更新', '已替换为您上传的真实收款码图片。', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function processSimulatedPayment() {
+      const btn = document.getElementById('confirm-pay-btn');
+      const text = document.getElementById('confirm-pay-text');
+      btn.disabled = true;
+      text.textContent = '正在核验扫码到账状态...';
+
+      setTimeout(() => {
+        btn.disabled = false;
+        text.textContent = '已完成扫码支付，立即解锁全站';
+        closeCheckoutModal();
+
+        const targetTier = selectedCheckoutPlan === 'lifetime' ? 'lifetime' : 'pro';
+        setMembershipTier(targetTier, true);
+      }, 850);
+    }
+
+    function setMembershipTier(tier, fromPayment = false) {
+      appState.tier = tier;
+      saveState();
+      updateMembershipUI();
+      renderBooksGrid();
+
+      if (fromPayment) {
+        showToast(
+          '🎉 支付成功！会员权限已实时激活',
+          tier === 'lifetime'
+            ? '欢迎加入终身学霸殿堂！全站 1,000+ 巨著与全部 AI 特权已永久解锁。'
+            : '欢迎升级 Pro 智读会员！所有书籍深度章节、AI 听书与导师对话已全部解锁。',
+          'gold'
+        );
+      } else {
+        showToast(
+          tier === 'free' ? '已切换至：免费体验版' : '👑 已切换至：Pro 尊享会员视图',
+          tier === 'free'
+            ? '当前模拟未付费用户视角，部分深度内容将显示付费墙。'
+            : '当前已解锁全站所有书籍完整精读、AI 听书与伴读导师。',
+          tier === 'free' ? 'info' : 'gold'
+        );
+      }
+    }
+
+    function toggleMembershipQuick() {
+      setMembershipTier(isProUser() ? 'free' : 'pro');
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. NAVIGATION, SEARCH & BOOKMARK HELPERS
+    // -----------------------------------------------------------------------
+    function selectCategory(cat) {
+      appState.selectedCategory = cat;
+      saveState();
+      renderCategoryNav();
+      renderBooksGrid();
+    }
+
+    function setAccessFilter(filter) {
+      appState.accessFilter = filter;
+      ['all', 'free', 'saved'].forEach(f => {
+        const el = document.getElementById(`filter-${f}`);
+        if (f === filter) {
+          el.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-ink text-white transition cursor-pointer flex items-center gap-1';
+        } else {
+          el.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 transition cursor-pointer flex items-center gap-1';
+        }
+      });
+      renderBooksGrid();
+    }
+
+    document.getElementById('global-search').addEventListener('input', (e) => {
+      appState.searchQuery = e.target.value;
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (appState.searchQuery.trim()) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderBooksGrid();
+    });
+
+    function clearSearch() {
+      const input = document.getElementById('global-search');
+      input.value = '';
+      appState.searchQuery = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderBooksGrid();
+    }
+
+    function toggleBookmarkById(bookId) {
+      const idx = appState.savedBookIds.indexOf(bookId);
+      if (idx > -1) {
+        appState.savedBookIds.splice(idx, 1);
+        showToast('已移出我的书架', '', 'info');
+      } else {
+        appState.savedBookIds.unshift(bookId);
+        showToast('★ 已加入我的书架', '可随时在“我的书架”筛选中快速回顾。', 'success');
+      }
+      saveState();
+      renderBooksGrid();
+      if (appState.currentBookId === bookId) {
+        openBookReader(bookId, false);
+      }
+    }
+
+    function toggleCurrentBookBookmark() {
+      if (appState.currentBookId) {
+        toggleBookmarkById(appState.currentBookId);
+      }
+    }
+
+    function scrollToPricing() {
+      document.getElementById('pricing-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetDemoState() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState = {
+        tier: 'free',
+        billingCycle: 'yearly',
+        selectedCategory: '全部精选',
+        accessFilter: 'all',
+        searchQuery: '',
+        savedBookIds: ['sapiens'],
+        customAiBooks: [],
+        dailyAiUsedCount: 0,
+        lastUsageDate: new Date().toDateString(),
+        currentBookId: null,
+        readerDepth: 'deep',
+        chatHistories: {}
+      };
+      clearSearch();
+      setBillingCycle('yearly');
+      renderCategoryNav();
+      updateMembershipUI();
+      renderBooksGrid();
+      showToast('演示数据已重置', '已恢复为初始免费体验版状态。', 'info');
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. INITIALIZATION ON WINDOW LOAD
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      setBillingCycle(appState.billingCycle);
+      renderCategoryNav();
+      updateMembershipUI();
+      renderBooksGrid();
+    });
+  </script>
+</body>
+</html>
